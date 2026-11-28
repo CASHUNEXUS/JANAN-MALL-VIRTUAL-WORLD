@@ -48,24 +48,6 @@
 <div id="directory"><div id="directoryBox"><h2>DISCOVER JANAN</h2><p style="color:#b9c6d9;font-size:11px">Choose a destination and explore its collection.</p><div id="storeRows"></div><button id="closeDirectory">CLOSE</button></div></div>
 <div id="missionPanel"><div id="missionBox"><h2>YOUR JANAN JOURNEY</h2><div id="missionLines"></div><button id="missionClose">BACK TO THE MALL</button></div></div><div id="profilePanel" style="position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;padding:18px;background:#050914c9;backdrop-filter:blur(15px)"><div id="missionBox"><h2>AVATAR PROFILE</h2><p style="font-size:11px;color:#b9c6d9">Choose a display name and outfit tone for your prototype avatar.</p><input id="avatarName" maxlength="18" placeholder="Your display name"><div><button class="avatarColor" data-color="#243d59">MIDNIGHT BLUE</button><button class="avatarColor" data-color="#6b3e5e">PLUM</button><button class="avatarColor" data-color="#456b55">FOREST</button><button class="avatarColor" data-color="#9a7447">SAND</button></div><button id="profileClose">SAVE & CLOSE</button></div></div><div id="cartPanel"><div id="cartBox"><h2>YOUR SHOPPING BAG</h2><div id="cartLines"></div><p id="cartTotal" style="color:#d9c8a0"></p><p style="color:#aebbd0;font-size:10px">INTERACTIVE DEMO · No real payment is processed.</p><button id="closeCart">CONTINUE EXPLORING</button></div></div><div id="toast"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-/* === Prototype Phase 1 interaction and progression layer === */
-const phase1State={visited:new Set(),npcTalk:false,bagAdded:false,walked:0,lastX:player.x,lastZ:player.z,displayName:localStorage.getItem('jananDisplayName')||'Guest'};
-const interactButton=document.getElementById('interactBtn');
-function nearestNpc(){let best=null,dist=Infinity;pedestrians.forEach(p=>{const d=Math.hypot(player.x-p.g.position.x,player.z-p.g.position.z);if(d<dist){dist=d;best=p}});return dist<3.2?best:null}
-function interactWithNpc(){const p=nearestNpc();if(!p){notify('Walk closer to a person to interact');return}phase1State.npcTalk=true;const messages={seller:'Welcome! Ask me about this store’s collection.',security:'Welcome to JANAN MALL. Enjoy exploring safely.',customer:'Hello! Have you discovered all the stores yet?'};notify((p.role==='seller'?'SALES ASSOCIATE: ':p.role==='security'?'MALL SECURITY: ':'SHOPPER: ')+(messages[p.role]||'Welcome to Janan Mall!'));renderPhase1Missions()}
-let missionRenderKey='';function renderPhase1Missions(){const rows=[['Explore the atrium','Walk at least 25 metres around the mall',phase1State.walked>=25],['Visit a store','Open one of the four store experiences',phase1State.visited.size>0],['Meet someone','Interact with a nearby shopper, seller or security staff',phase1State.npcTalk],['Try the demo bag','Add one sample item to your bag',phase1State.bagAdded]];const el=document.getElementById('missionLines');if(el)el.innerHTML=rows.map(r=>'<div class="missionLine '+(r[2]?'done':'')+'">'+(r[2]?'✓':'○')+' <b>'+r[0]+'</b><br>'+r[1]+'</div>').join('');const done=rows.filter(r=>r[2]).length;const key=rows.map(r=>r[2]?'1':'0').join('');if(key===missionRenderKey)return;missionRenderKey=key;const hud=document.querySelector('#missionHud span');if(hud)hud.textContent='MISSION 01 · EXPLORE THE ATRIUM · '+done+'/4'}
-interactButton.addEventListener('click',interactWithNpc);
-document.querySelectorAll('#dock button').forEach(b=>{if(b.dataset.tab==='discover')b.addEventListener('click',()=>{document.getElementById('missionPanel').style.display='flex';renderPhase1Missions()})});
-const profileBtn=document.createElement('button');profileBtn.textContent='PROFILE';profileBtn.dataset.tab='profile';document.getElementById('dock').appendChild(profileBtn);profileBtn.addEventListener('click',()=>{document.getElementById('avatarName').value=phase1State.displayName;document.getElementById('profilePanel').style.display='flex'});
-document.getElementById('missionClose').onclick=()=>document.getElementById('missionPanel').style.display='none';
-document.getElementById('profileClose').onclick=()=>{phase1State.displayName=document.getElementById('avatarName').value.trim()||'Guest';localStorage.setItem('jananDisplayName',phase1State.displayName);document.getElementById('profilePanel').style.display='none';notify('PROFILE SAVED · '+phase1State.displayName)};
-document.querySelectorAll('.avatarColor').forEach(b=>b.addEventListener('click',()=>{coat.color.set(b.dataset.color);notify('OUTFIT COLOR UPDATED')}));
-const originalOpenShop=openShop;
-openShop=function(i){if(i>=0)phase1State.visited.add(i);originalOpenShop(i);renderPhase1Missions()};
-document.getElementById('items').addEventListener('click',e=>{if(e.target.closest('.addItem')){phase1State.bagAdded=true;renderPhase1Missions()}});
-const originalUpdate=update;
-update=function(dt){originalUpdate(dt);if(started&&!shopOpen){const d=Math.hypot(player.x-phase1State.lastX,player.z-phase1State.lastZ);phase1State.walked+=d;phase1State.lastX=player.x;phase1State.lastZ=player.z;const npc=nearestNpc();interactButton.style.display=npc?'block':'none';interactButton.textContent=npc?'TALK TO '+(npc.role==='seller'?'SELLER':npc.role==='security'?'SECURITY':'SHOPPER'):'TALK / INTERACT';renderPhase1Missions()}};
-renderPhase1Missions();
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -248,5 +230,24 @@ const cameraTarget=new THREE.Vector3();function animate(){requestAnimationFrame(
 camera.position.set(0,7,34);camera.lookAt(0,1,0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false}});
+
+/* === Prototype Phase 1 interaction and progression layer === */
+const phase1State={visited:new Set(),npcTalk:false,bagAdded:false,walked:0,lastX:player.x,lastZ:player.z,displayName:localStorage.getItem('jananDisplayName')||'Guest'};
+const interactButton=document.getElementById('interactBtn');
+function nearestNpc(){let best=null,dist=Infinity;pedestrians.forEach(p=>{const d=Math.hypot(player.x-p.g.position.x,player.z-p.g.position.z);if(d<dist){dist=d;best=p}});return dist<3.2?best:null}
+function interactWithNpc(){const p=nearestNpc();if(!p){notify('Walk closer to a person to interact');return}phase1State.npcTalk=true;const messages={seller:'Welcome! Ask me about this store’s collection.',security:'Welcome to JANAN MALL. Enjoy exploring safely.',customer:'Hello! Have you discovered all the stores yet?'};notify((p.role==='seller'?'SALES ASSOCIATE: ':p.role==='security'?'MALL SECURITY: ':'SHOPPER: ')+(messages[p.role]||'Welcome to Janan Mall!'));renderPhase1Missions()}
+let missionRenderKey='';function renderPhase1Missions(){const rows=[['Explore the atrium','Walk at least 25 metres around the mall',phase1State.walked>=25],['Visit a store','Open one of the four store experiences',phase1State.visited.size>0],['Meet someone','Interact with a nearby shopper, seller or security staff',phase1State.npcTalk],['Try the demo bag','Add one sample item to your bag',phase1State.bagAdded]];const done=rows.filter(r=>r[2]).length;const key=rows.map(r=>r[2]?'1':'0').join('');if(key===missionRenderKey)return;missionRenderKey=key;const el=document.getElementById('missionLines');if(el)el.innerHTML=rows.map(r=>'<div class="missionLine '+(r[2]?'done':'')+'">'+(r[2]?'✓':'○')+' <b>'+r[0]+'</b><br>'+r[1]+'</div>').join('');const hud=document.querySelector('#missionHud span');if(hud)hud.textContent='MISSION 01 · EXPLORE THE ATRIUM · '+done+'/4'}
+interactButton.addEventListener('click',interactWithNpc);
+document.querySelectorAll('#dock button').forEach(b=>{if(b.dataset.tab==='discover')b.addEventListener('click',()=>{document.getElementById('missionPanel').style.display='flex';renderPhase1Missions()})});
+const profileBtn=document.createElement('button');profileBtn.textContent='PROFILE';profileBtn.dataset.tab='profile';document.getElementById('dock').appendChild(profileBtn);profileBtn.addEventListener('click',()=>{document.getElementById('avatarName').value=phase1State.displayName;document.getElementById('profilePanel').style.display='flex'});
+document.getElementById('missionClose').onclick=()=>document.getElementById('missionPanel').style.display='none';
+document.getElementById('profileClose').onclick=()=>{phase1State.displayName=document.getElementById('avatarName').value.trim()||'Guest';localStorage.setItem('jananDisplayName',phase1State.displayName);document.getElementById('profilePanel').style.display='none';notify('PROFILE SAVED · '+phase1State.displayName)};
+document.querySelectorAll('.avatarColor').forEach(b=>b.addEventListener('click',()=>{coat.color.set(b.dataset.color);notify('OUTFIT COLOR UPDATED')}));
+const originalOpenShop=openShop;
+openShop=function(i){if(i>=0)phase1State.visited.add(i);originalOpenShop(i);renderPhase1Missions()};
+document.getElementById('items').addEventListener('click',e=>{if(e.target.closest('.addItem')){phase1State.bagAdded=true;renderPhase1Missions()}});
+const originalUpdate=update;
+update=function(dt){originalUpdate(dt);if(started&&!shopOpen){const d=Math.hypot(player.x-phase1State.lastX,player.z-phase1State.lastZ);phase1State.walked+=d;phase1State.lastX=player.x;phase1State.lastZ=player.z;const npc=nearestNpc();interactButton.style.display=npc?'block':'none';interactButton.textContent=npc?'TALK TO '+(npc.role==='seller'?'SELLER':npc.role==='security'?'SECURITY':'SHOPPER'):'TALK / INTERACT';renderPhase1Missions()}};
+renderPhase1Missions();
 </script>
 </body></html>
