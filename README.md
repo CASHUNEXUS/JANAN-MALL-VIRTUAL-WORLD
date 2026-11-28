@@ -1,19 +1,26 @@
 # JANAN MALL | TABRIZ — Virtual World
 
-A mobile-friendly interactive mall concept prototype.
+A browser-based virtual shopping mall concept prototype for JANAN MALL.
 
-## Run locally
-Open `index.html` in a modern browser. To publish it, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
+## Run / publish
+Open `index.html` in a modern browser. The project uses Three.js from a CDN. For GitHub Pages, use **Settings → Pages → Deploy from a branch**, choose the target branch and `/(root)`.
 
 ## Controls
-- Desktop: WASD / arrow keys to walk; E to enter a nearby store.
-- Mobile: on-screen directional buttons; ENTER opens a nearby store.
-- Use **Back to the Mall** to leave a store.
+- Desktop: WASD to move; arrow keys turn/move; E to enter a nearby store or talk to a nearby NPC; Shift to sprint.
+- Mobile: on-screen direction buttons; touch-drag to turn; RUN button; contextual store/talk buttons.
+- Store directory: open stores from the destination list.
+- Bag: add/remove placeholder products; demo only, no real payment.
+- Profile: set a display name and select a prototype outfit color.
+- Discover: prototype mission progress.
 
-## Current prototype scope
-Original Canvas-based 2.5D concept (not yet a production 3D game): stylized multi-level atrium, scrolling world view, four discoverable storefronts, separate store-interior scenes, sample catalogues and mobile controls. Prices and products are placeholders.
+## Prototype scope
+- Three.js 3D atrium and gallery concept with decorative escalators, lighting, four boutique storefronts, showroom sample products, a concierge/info island, animated NPC shoppers/sellers/security, mobile-friendly controls, store demo catalogues, shopping bag, profile personalization, NPC interactions and mission progress.
+- The prototype is still a visual/demo build. Store product data and prices are illustrative; there is no real checkout, account backend, live multiplayer, production avatar system, real store integration, voice chat, or VR support.
 
-## Next milestones
-1. Replace concept geometry with approved JANAN MALL architectural references.
-2. Build a true 3D environment and animated third-person character.
-3. Add real store/product data and secure checkout after backend design.
+## Phase 1 follow-up checklist
+- Validate movement, camera, ramp/gallery traversal and store proximity on desktop and several mobile devices.
+- Add robust collision boundaries and interaction focus.
+- Improve store interior and avatar animation.
+- Replace placeholder products, prices and branding with JANAN MALL-approved assets.
+- Add loading/error states and production accessibility/performance testing.
+- Confirm technical scope and requirements with JANAN MALL before production architecture.

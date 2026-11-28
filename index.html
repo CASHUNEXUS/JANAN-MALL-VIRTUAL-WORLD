@@ -23,19 +23,32 @@
 .storeRow,.cartLine{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff18}.storeRow strong{font-size:11px;letter-spacing:.1em}.storeRow small{display:block;color:#aebdd0;font-size:10px;line-height:1.6;margin-top:5px}.storeRow button{white-space:nowrap}
 #toast{position:fixed;z-index:30;left:50%;top:72px;transform:translate(-50%,-12px);opacity:0;transition:.25s;padding:11px 17px;border:1px solid #d8bd79;border-radius:30px;background:#111c2b;color:#f1d9a7;font-size:10px;letter-spacing:.12em;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:800px){#glassHud{top:68px}.hudCard{max-width:155px;padding:8px 10px}.hudTitle{font-size:12px}.hudSub{font-size:8px}#hint{bottom:88px;font-size:9px}#dock{bottom:12px}#dock button{padding:10px 9px;font-size:8px}#controls{bottom:14px;left:12px;grid-template-columns:repeat(3,66px);grid-template-rows:repeat(2,62px);gap:7px}#controls button{font-size:25px;border-radius:15px;border-width:2px}#enterShop{right:12px;bottom:25px;padding:14px 16px}}
+
+/* Phase 1 prototype polish: mission, avatar profile and interaction feedback */
+#interactBtn{position:fixed;right:18px;bottom:92px;z-index:7;display:none;padding:15px 20px;border-radius:30px;background:linear-gradient(120deg,#5f91a9,#a8d9e9);color:#08111c;border:0;box-shadow:0 6px 25px #7ecbe344}
+#missionPanel{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;padding:18px;background:#050914c9;backdrop-filter:blur(15px)}
+#missionBox{width:min(520px,95vw);max-height:86vh;overflow:auto;border:1px solid #d5b77966;border-radius:20px;background:linear-gradient(145deg,#172438f5,#080f1cf5);padding:24px;box-shadow:0 20px 80px #0009}
+#missionBox h2{font-family:Georgia,serif;letter-spacing:.13em;color:#f0d9a9;font-weight:400;font-size:25px;margin:0 0 14px}
+.missionLine{padding:12px 0;border-bottom:1px solid #ffffff18;color:#c4d1df;font-size:11px;line-height:1.6}
+.missionLine.done{color:#b8e8bd}.missionLine b{color:#f0d9a9}
+#profileBox input{width:100%;margin:12px 0;padding:12px;border-radius:10px;background:#091322;color:#fff;border:1px solid #d5b77966}
+.avatarColor{margin:5px 4px 5px 0;padding:10px 12px;border-radius:8px;letter-spacing:.06em}
+#missionClose,#profileClose{width:100%;margin-top:16px;background:#b99458;color:#111;border:0}
+@media(max-width:800px){#interactBtn{right:12px;bottom:82px;padding:13px 15px;font-size:9px}}
 </style>
 </head>
 <body>
 <div id="brand"><b>JANAN MALL</b>TABRIZ · VIRTUAL WORLD</div><div id="floor">GROUND FLOOR · ATRIUM</div>
 <div id="missionHud"><b>JANAN MALL</b><span>MISSION 01 · EXPLORE THE ATRIUM</span><small>SHIFT · SPRINT &nbsp; / &nbsp; WASD · MOVE</small></div><div id="glassHud"><div class="hudCard"><div class="hudEyebrow">JANAN EXPERIENCE</div><div class="hudTitle">A world to explore.</div><div class="hudSub">Walk through the atrium and discover every destination.</div></div><div class="hudCard"><div class="hudEyebrow">DESTINATIONS</div><div class="hudTitle">04 SIGNATURE STORES</div><div class="hudSub">Fashion · Living · Technology · Fragrance</div></div></div>
 <div id="hint">WASD TO WALK / TURN · ARROWS TO MOVE</div>
-<div id="controls"><button data-k="ArrowUp">▲</button><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div><button id="enterShop">ENTER STORE</button><button id="sprintBtn">RUN</button>
+<div id="controls"><button data-k="ArrowUp">▲</button><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div><button id="enterShop">ENTER STORE</button><button id="interactBtn">TALK / INTERACT</button><button id="sprintBtn">RUN</button>
 <div id="dock"><button class="active" data-tab="explore">EXPLORE</button><button data-tab="stores">STORES</button><button data-tab="cart">BAG <span id="cartCount">0</span></button><button data-tab="discover">DISCOVER</button></div>
 <div id="start"><div class="intro"><div class="eyebrow">A NEW LANDMARK · TABRIZ</div><h1>JANAN MALL</h1><p>AN IMMERSIVE LUXURY DESTINATION<br>DISCOVER · EXPERIENCE · ENJOY</p><button id="begin">ENTER THE MALL</button></div></div>
 <div id="panel"><div id="card"><h2 id="shopName"></h2><p id="shopDesc"></p><div id="items"></div><button id="leave">← BACK TO THE MALL</button></div></div>
 <div id="directory"><div id="directoryBox"><h2>DISCOVER JANAN</h2><p style="color:#b9c6d9;font-size:11px">Choose a destination and explore its collection.</p><div id="storeRows"></div><button id="closeDirectory">CLOSE</button></div></div>
-<div id="cartPanel"><div id="cartBox"><h2>YOUR SHOPPING BAG</h2><div id="cartLines"></div><p id="cartTotal" style="color:#d9c8a0"></p><p style="color:#aebbd0;font-size:10px">INTERACTIVE DEMO · No real payment is processed.</p><button id="closeCart">CONTINUE EXPLORING</button></div></div><div id="toast"></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<div id="missionPanel"><div id="missionBox"><h2>YOUR JANAN JOURNEY</h2><div id="missionLines"></div><button id="missionClose">BACK TO THE MALL</button></div></div><div id="profilePanel" style="position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;padding:18px;background:#050914c9;backdrop-filter:blur(15px)"><div id="missionBox"><h2>AVATAR PROFILE</h2><p style="font-size:11px;color:#b9c6d9">Choose a display name and outfit tone for your prototype avatar.</p><input id="avatarName" maxlength="18" placeholder="Your display name"><div><button class="avatarColor" data-color="#243d59">MIDNIGHT BLUE</button><button class="avatarColor" data-color="#6b3e5e">PLUM</button><button class="avatarColor" data-color="#456b55">FOREST</button><button class="avatarColor" data-color="#9a7447">SAND</button></div><button id="profileClose">SAVE & CLOSE</button></div></div><div id="cartPanel"><div id="cartBox"><h2>YOUR SHOPPING BAG</h2><div id="cartLines"></div><p id="cartTotal" style="color:#d9c8a0"></p><p style="color:#aebbd0;font-size:10px">INTERACTIVE DEMO · No real payment is processed.</p><button id="closeCart">CONTINUE EXPLORING</button></div></div><div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eafc0);scene.fog=new THREE.Fog(0x9eafc0,38,100);
@@ -189,7 +202,7 @@ document.getElementById('leave').onclick=closeShop;
 function launch(){if(started)return;started=true;const el=document.getElementById('start');el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>el.style.display='none',650);document.getElementById('glassHud').style.display='flex';document.getElementById('missionHud').style.display='block';document.getElementById('dock').style.display='flex';document.getElementById('controls').style.display='grid';document.getElementById('sprintBtn').style.display='block';notify('WELCOME TO JANAN MALL')}
 document.getElementById('begin').addEventListener('click',launch);document.getElementById('begin').addEventListener('pointerup',e=>{e.preventDefault();launch()});
 document.getElementById('enterShop').onclick=()=>openShop(nearStore);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='e'||k==='enter'){if(nearStore>=0)openShop(nearStore)}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='e'||k==='enter'){if(nearStore>=0)openShop(nearStore);else interactWithNpc()}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const sprintBtn=document.getElementById('sprintBtn');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();keys.shift=true;sprintBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sprintBtn.addEventListener(ev,()=>keys.shift=false));
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k.toLowerCase();b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
@@ -217,5 +230,24 @@ const cameraTarget=new THREE.Vector3();function animate(){requestAnimationFrame(
 camera.position.set(0,7,34);camera.lookAt(0,1,0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false}});
+
+/* === Prototype Phase 1 interaction and progression layer === */
+const phase1State={visited:new Set(),npcTalk:false,bagAdded:false,walked:0,lastX:player.x,lastZ:player.z,displayName:localStorage.getItem('jananDisplayName')||'Guest'};
+const interactButton=document.getElementById('interactBtn');
+function nearestNpc(){let best=null,dist=Infinity;pedestrians.forEach(p=>{const d=Math.hypot(player.x-p.g.position.x,player.z-p.g.position.z);if(d<dist){dist=d;best=p}});return dist<3.2?best:null}
+function interactWithNpc(){const p=nearestNpc();if(!p){notify('Walk closer to a person to interact');return}phase1State.npcTalk=true;const messages={seller:'Welcome! Ask me about this store’s collection.',security:'Welcome to JANAN MALL. Enjoy exploring safely.',customer:'Hello! Have you discovered all the stores yet?'};notify((p.role==='seller'?'SALES ASSOCIATE: ':p.role==='security'?'MALL SECURITY: ':'SHOPPER: ')+(messages[p.role]||'Welcome to Janan Mall!'));renderPhase1Missions()}
+let missionRenderKey='';function renderPhase1Missions(){const rows=[['Explore the atrium','Walk at least 25 metres around the mall',phase1State.walked>=25],['Visit a store','Open one of the four store experiences',phase1State.visited.size>0],['Meet someone','Interact with a nearby shopper, seller or security staff',phase1State.npcTalk],['Try the demo bag','Add one sample item to your bag',phase1State.bagAdded]];const done=rows.filter(r=>r[2]).length;const key=rows.map(r=>r[2]?'1':'0').join('');if(key===missionRenderKey)return;missionRenderKey=key;const el=document.getElementById('missionLines');if(el)el.innerHTML=rows.map(r=>'<div class="missionLine '+(r[2]?'done':'')+'">'+(r[2]?'✓':'○')+' <b>'+r[0]+'</b><br>'+r[1]+'</div>').join('');const hud=document.querySelector('#missionHud span');if(hud)hud.textContent='MISSION 01 · EXPLORE THE ATRIUM · '+done+'/4'}
+interactButton.addEventListener('click',interactWithNpc);
+document.querySelectorAll('#dock button').forEach(b=>{if(b.dataset.tab==='discover')b.addEventListener('click',()=>{document.getElementById('missionPanel').style.display='flex';renderPhase1Missions()})});
+const profileBtn=document.createElement('button');profileBtn.textContent='PROFILE';profileBtn.dataset.tab='profile';document.getElementById('dock').appendChild(profileBtn);profileBtn.addEventListener('click',()=>{document.getElementById('avatarName').value=phase1State.displayName;document.getElementById('profilePanel').style.display='flex'});
+document.getElementById('missionClose').onclick=()=>document.getElementById('missionPanel').style.display='none';
+document.getElementById('profileClose').onclick=()=>{phase1State.displayName=document.getElementById('avatarName').value.trim()||'Guest';localStorage.setItem('jananDisplayName',phase1State.displayName);document.getElementById('profilePanel').style.display='none';notify('PROFILE SAVED · '+phase1State.displayName)};
+document.querySelectorAll('.avatarColor').forEach(b=>b.addEventListener('click',()=>{coat.color.set(b.dataset.color);notify('OUTFIT COLOR UPDATED')}));
+const originalOpenShop=openShop;
+openShop=function(i){if(i>=0)phase1State.visited.add(i);originalOpenShop(i);renderPhase1Missions()};
+document.getElementById('items').addEventListener('click',e=>{if(e.target.closest('.addItem')){phase1State.bagAdded=true;renderPhase1Missions()}});
+const originalUpdate=update;
+update=function(dt){originalUpdate(dt);if(started&&!shopOpen){const d=Math.hypot(player.x-phase1State.lastX,player.z-phase1State.lastZ);phase1State.walked+=d;phase1State.lastX=player.x;phase1State.lastZ=player.z;const npc=nearestNpc();interactButton.style.display=npc?'block':'none';interactButton.textContent=npc?'TALK TO '+(npc.role==='seller'?'SELLER':npc.role==='security'?'SECURITY':'SHOPPER'):'TALK / INTERACT';renderPhase1Missions()}};
+renderPhase1Missions();
 </script>
 </body></html>
