@@ -206,7 +206,8 @@ const collarR=collarL.clone();collarR.position.x=.09;collarR.rotation.z=-.3;avat
 for(const sx of [-1,1]){const cheek=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0xd49a7b,roughness:.8}));cheek.position.set(sx*.13,1.96,-.19);cheek.scale.set(1,.55,.32);avatar.add(cheek)}
 for(const sx of [-1,1]){const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.08,10),gold);cuff.position.set(sx*.4,.93,0);avatar.add(cuff)}
 const avatarShadow=new THREE.Mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({color:0x111722,transparent:true,opacity:.25}));avatarShadow.rotation.x=-Math.PI/2;avatarShadow.position.y=.015;avatar.add(avatarShadow);
-\nconst zipper=addBox(avatar,.018,.5,.012,gold,0,1.3,-.245);
+
+const zipper=addBox(avatar,.018,.5,.012,gold,0,1.3,-.245);
 let player={x:0,y:0,z:24,rot:0,level:0};avatar.position.set(player.x,0,player.z);
 const keys={};let started=false,shopOpen=false,nearStore=-1,menuOpen=false;const bag=[];
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove('show'),2100)}
@@ -252,7 +253,8 @@ const phase1State={visited:new Set(),npcTalk:false,bagAdded:false,walked:0,lastX
 function makeNamePlate(name){const c=document.createElement('canvas');c.width=512;c.height=112;const g=c.getContext('2d');g.fillStyle='rgba(7,13,23,.82)';g.beginPath();g.roundRect(10,8,492,96,22);g.fill();g.strokeStyle='#d8bd79';g.lineWidth=4;g.stroke();g.fillStyle='#f2dfb5';g.font='bold 42px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(name,256,56);const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(1.65,.36,1);sp.position.set(0,2.72,0);return sp}
 let playerNamePlate=makeNamePlate(phase1State.displayName);avatar.add(playerNamePlate);
 function refreshNamePlate(){avatar.remove(playerNamePlate);playerNamePlate.material.map.dispose();playerNamePlate.material.dispose();playerNamePlate=makeNamePlate(phase1State.displayName);avatar.add(playerNamePlate)}
-\nconst interactButton=document.getElementById('interactBtn');
+
+const interactButton=document.getElementById('interactBtn');
 function nearestNpc(){let best=null,dist=Infinity;pedestrians.forEach(p=>{const d=Math.hypot(player.x-p.g.position.x,player.z-p.g.position.z);if(d<dist){dist=d;best=p}});return dist<3.2?best:null}
 function interactWithNpc(){const p=nearestNpc();if(!p){notify('Walk closer to a person to interact');return}phase1State.npcTalk=true;const messages={seller:'Welcome! Ask me about this store’s collection.',security:'Welcome to JANAN MALL. Enjoy exploring safely.',customer:'Hello! Have you discovered all the stores yet?'};notify((p.role==='seller'?'SALES ASSOCIATE: ':p.role==='security'?'MALL SECURITY: ':'SHOPPER: ')+(messages[p.role]||'Welcome to Janan Mall!'));renderPhase1Missions()}
 let missionRenderKey='';function renderPhase1Missions(){const rows=[['Explore the atrium','Walk at least 25 metres around the mall',phase1State.walked>=25],['Visit a store','Open one of the four store experiences',phase1State.visited.size>0],['Meet someone','Interact with a nearby shopper, seller or security staff',phase1State.npcTalk],['Try the demo bag','Add one sample item to your bag',phase1State.bagAdded]];const done=rows.filter(r=>r[2]).length;const key=rows.map(r=>r[2]?'1':'0').join('');if(key===missionRenderKey)return;missionRenderKey=key;const el=document.getElementById('missionLines');if(el)el.innerHTML=rows.map(r=>'<div class="missionLine '+(r[2]?'done':'')+'">'+(r[2]?'✓':'○')+' <b>'+r[0]+'</b><br>'+r[1]+'</div>').join('');const hud=document.querySelector('#missionHud span');if(hud)hud.textContent='MISSION 01 · EXPLORE THE ATRIUM · '+done+'/4'}
