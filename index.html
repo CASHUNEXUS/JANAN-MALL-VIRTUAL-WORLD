@@ -54,7 +54,7 @@ import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb18d96);scene.fog=new THREE.Fog(0xb18d96,34,92);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
 const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<800;
-const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});const renderDpr=()=>Math.min(devicePixelRatio,mobile ? .82 : 1.45);renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});const renderDpr=()=>Math.min(devicePixelRatio,mobile ? .92 : 1.55);renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8f1ff,0x65513d,2.1));
 const sun=new THREE.DirectionalLight(0xffb982,2.45);sun.position.set(-15,28,18);sun.castShadow=!mobile;if(!mobile){sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30}scene.add(sun);
 const fill=new THREE.DirectionalLight(0x78a9dc,1.45);fill.position.set(18,12,-10);scene.add(fill);
@@ -192,7 +192,21 @@ const hair=new THREE.Mesh(new THREE.SphereGeometry(.26,18,12,0,Math.PI*2,0,Math.
 const limbs=[];
 for(const sx of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.5,4,8),coat);arm.position.set(sx*.39,1.23,0);arm.rotation.z=-sx*.14;avatar.add(arm);limbs.push(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skin);hand.position.set(sx*.42,.91,-.01);avatar.add(hand);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.5,4,8),pants);leg.position.set(sx*.16,.47,0);avatar.add(leg);limbs.push(leg);const shoe=addBox(avatar,.22,.13,.36,shoeMat,sx*.16,.12,-.08)}
 for(const sx of [-1,1]){const eyeWhite=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),new THREE.MeshStandardMaterial({color:0xf6eee2}));eyeWhite.position.set(sx*.08,2.04,-.225);avatar.add(eyeWhite);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.012,8,8),new THREE.MeshBasicMaterial({color:0x171313}));pupil.position.set(sx*.08,2.04,-.247);avatar.add(pupil);const brow=new THREE.Mesh(new THREE.BoxGeometry(.065,.014,.012),hairMat);brow.position.set(sx*.08,2.085,-.22);avatar.add(brow)}const noseAvatar=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),skin);noseAvatar.position.set(0,1.995,-.245);avatar.add(noseAvatar);const mouthAvatar=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.012),new THREE.MeshStandardMaterial({color:0x874e42}));mouthAvatar.position.set(0,1.955,-.23);avatar.add(mouthAvatar)
-const zipper=addBox(avatar,.018,.5,.012,gold,0,1.3,-.245);
+
+// Immersive character detailing: neck, ears, fringe, layered outfit, subtle shadow
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.22,12),skin);neck.position.set(0,1.79,0);avatar.add(neck);
+for(const sx of [-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);ear.position.set(sx*.235,2.01,-.005);ear.scale.set(.65,1,.7);avatar.add(ear)}
+const fringe=new THREE.Mesh(new THREE.SphereGeometry(.255,18,10,0,Math.PI,0,Math.PI*.28),hairMat);fringe.position.set(0,2.19,-.13);fringe.rotation.x=-.18;avatar.add(fringe);
+for(const sx of [-1,1]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,3,8),hairMat);lock.position.set(sx*.205,2.0,.02);lock.rotation.z=sx*.12;avatar.add(lock)}
+const jacketPanelMat=new THREE.MeshStandardMaterial({color:0x314d6b,roughness:.72});
+addBox(avatar,.16,.43,.035,jacketPanelMat,-.13,1.31,-.25);addBox(avatar,.16,.43,.035,jacketPanelMat,.13,1.31,-.25);
+for(const sx of [-1,1]){addBox(avatar,.12,.11,.07,ivory,sx*.11,1.62,-.23);addBox(avatar,.105,.08,.025,gold,sx*.22,1.18,-.245)}
+const collarL=new THREE.Mesh(new THREE.ConeGeometry(.09,.22,4),ivory);collarL.position.set(-.09,1.56,-.24);collarL.rotation.z=.3;avatar.add(collarL);
+const collarR=collarL.clone();collarR.position.x=.09;collarR.rotation.z=-.3;avatar.add(collarR);
+for(const sx of [-1,1]){const cheek=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0xd49a7b,roughness:.8}));cheek.position.set(sx*.13,1.96,-.19);cheek.scale.set(1,.55,.32);avatar.add(cheek)}
+for(const sx of [-1,1]){const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.08,10),gold);cuff.position.set(sx*.4,.93,0);avatar.add(cuff)}
+const avatarShadow=new THREE.Mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({color:0x111722,transparent:true,opacity:.25}));avatarShadow.rotation.x=-Math.PI/2;avatarShadow.position.y=.015;avatar.add(avatarShadow);
+\nconst zipper=addBox(avatar,.018,.5,.012,gold,0,1.3,-.245);
 let player={x:0,y:0,z:24,rot:0,level:0};avatar.position.set(player.x,0,player.z);
 const keys={};let started=false,shopOpen=false,nearStore=-1,menuOpen=false;const bag=[];
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove('show'),2100)}
@@ -220,13 +234,13 @@ if(rx<2.0&&player.z>-16.1&&player.z<-3.9){player.y=THREE.MathUtils.clamp((-playe
 else if(player.level===1&&player.z>-16.8&&player.z<-3.2){player.y=5.1}
 else{player.y=0;player.level=0}
 avatar.position.set(player.x,player.y,player.z);avatar.rotation.y=player.rot;
-const moving=Math.abs(forward)>0||Math.abs(strafe)>0;const swing=moving?Math.sin(elapsed*(sprint?15:10))*(sprint?.72:.48):0;limbs[0].rotation.x=swing;limbs[1].rotation.x=-swing;limbs[2].rotation.x=-swing*.7;limbs[3].rotation.x=swing*.7;torso.position.y=1.28+(moving?Math.abs(Math.sin(elapsed*(sprint?15:10)))*.035:0);
-pedestrians.forEach(p=>{const t=elapsed*p.speed+p.phase;let dx=0,dz=0;if(p.role==='customer'){dx=Math.sin(t)*1.8;dz=Math.cos(t*.7)*1.5}else if(p.role==='security'){dx=Math.sin(t*.55)*4.8;dz=Math.cos(t*.42)*2.4}else{dx=Math.sin(t*.7)*.12;dz=0}p.g.position.x=p.homeX+dx;p.g.position.z=p.homeZ+dz;if(p.role!=='seller')p.g.rotation.y=Math.atan2(Math.cos(t)*1.2,-Math.sin(t*.7));const step=p.role==='seller'?Math.sin(t*1.8)*.035:Math.sin(t*7)*.42;p.limbs[0].rotation.x=step;p.limbs[1].rotation.x=-step;p.limbs[2].rotation.x=-step*.6;p.limbs[3].rotation.x=step*.6});
+const moving=Math.abs(forward)>0||Math.abs(strafe)>0;const swing=moving?Math.sin(elapsed*(sprint?15:10))*(sprint?.9:.62):0;limbs[0].rotation.x=swing;limbs[1].rotation.x=-swing;limbs[2].rotation.x=-swing*.7;limbs[3].rotation.x=swing*.7;torso.position.y=1.28+(moving?Math.abs(Math.sin(elapsed*(sprint?15:10)))*.07:0);head.position.y=2.02+(moving?Math.abs(Math.sin(elapsed*(sprint?15:10)))*.025:0);avatarShadow.scale.setScalar(1+(moving?.05:0));
+pedestrians.forEach(p=>{const t=elapsed*p.speed+p.phase;let dx=0,dz=0;if(p.role==='customer'){dx=Math.sin(t)*1.8;dz=Math.cos(t*.7)*1.5}else if(p.role==='security'){dx=Math.sin(t*.55)*4.8;dz=Math.cos(t*.42)*2.4}else{dx=Math.sin(t*.7)*.12;dz=0}p.g.position.x=p.homeX+dx;p.g.position.z=p.homeZ+dz;if(p.role!=='seller')p.g.rotation.y=Math.atan2(Math.cos(t)*1.2,-Math.sin(t*.7));const step=p.role==='seller'?Math.sin(t*1.8)*.035:Math.sin(t*7)*.52;p.g.position.y=p.role==='seller'?0:Math.abs(Math.sin(t*7))*.025;p.limbs[0].rotation.x=step;p.limbs[1].rotation.x=-step;p.limbs[2].rotation.x=-step*.6;p.limbs[3].rotation.x=step*.6});
 nearStore=-1;let min=1e6;storeData.forEach((s,i)=>{const d=Math.hypot(player.x-s.x,player.z-s.z);if(d<min){min=d;nearStore=i}});if(min>6.2)nearStore=-1;
 document.getElementById('enterShop').style.display=nearStore>=0?'block':'none';document.getElementById('hint').textContent=nearStore>=0?'PRESS E / ENTER TO VISIT '+storeData[nearStore].name:'WALK TO EXPLORE · FIND THE STORES · USE THE DIRECTORY ANYTIME';
 document.getElementById('floor').textContent=player.level?'UPPER GALLERY · LEVEL 02':'GROUND FLOOR · ATRIUM';
 }
-const cameraTarget=new THREE.Vector3();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;update(dt);cameraTarget.set(player.x+Math.sin(player.rot)*6.5,player.y+3.8,player.z+Math.cos(player.rot)*7.2);camera.position.lerp(cameraTarget,Math.min(1,dt*4.5));camera.lookAt(player.x,player.y+1.35,player.z-Math.cos(player.rot)*2.1);renderer.render(scene,camera)}
+const cameraTarget=new THREE.Vector3();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;update(dt);cameraTarget.set(player.x+Math.sin(player.rot)*4.2,player.y+2.55,player.z+Math.cos(player.rot)*4.8);camera.position.lerp(cameraTarget,Math.min(1,dt*4.5));camera.lookAt(player.x,player.y+1.58,player.z-Math.cos(player.rot)*1.25);renderer.render(scene,camera)}
 camera.position.set(0,7,34);camera.lookAt(0,1,0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false}});
