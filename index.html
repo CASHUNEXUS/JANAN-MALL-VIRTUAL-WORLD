@@ -35,6 +35,20 @@
 .avatarColor{margin:5px 4px 5px 0;padding:10px 12px;border-radius:8px;letter-spacing:.06em}
 #missionClose,#profileClose{width:100%;margin-top:16px;background:#b99458;color:#111;border:0}
 @media(max-width:800px){#interactBtn{right:12px;bottom:82px;padding:13px 15px;font-size:9px}}
+
+/* JANAN MALL visual pass — cinematic neon exterior and readable start screen */
+#start{background:linear-gradient(180deg,rgba(5,8,20,.18),rgba(5,8,20,.58));}
+#start .intro{padding:clamp(24px,5vw,46px);border:1px solid rgba(218,190,130,.38);background:linear-gradient(145deg,rgba(8,14,31,.76),rgba(10,12,28,.48));box-shadow:0 24px 90px #0009,inset 0 0 50px #8a5cff12;backdrop-filter:blur(12px);}
+#start .eyebrow{color:#d8b878;text-shadow:0 0 16px #a66cff99}
+#start h1{font-size:clamp(42px,9vw,86px);text-shadow:0 0 12px #c29aff99,0 8px 38px #000}
+#start p{letter-spacing:.24em}
+#start .intro:after{content:"SIMS-LIKE LIFE  ×  CYBERPUNK ATMOSPHERE";display:block;margin-top:18px;color:#9fc9e8;font-size:8px;letter-spacing:.22em}
+#begin{transition:filter .2s,box-shadow .2s;cursor:pointer}
+#begin:hover{filter:brightness(1.16);box-shadow:0 0 32px #d8b87888}
+#brand b{text-shadow:0 0 18px #a76dff88,0 2px 12px #000}
+#hint{border-color:#b78aff77;box-shadow:0 0 22px #8b50ff22,0 8px 24px #0008}
+@media(max-width:600px){#start .intro{padding:26px 20px}#start p{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -289,6 +303,48 @@ function renderBag(){document.getElementById('cartCount').textContent=bag.length
 function showDirectory(){document.getElementById('storeRows').innerHTML=storeData.map((s,i)=>'<div class="storeRow"><div><strong>'+s.name+'</strong><small>'+s.desc+'<br>4 products · Ground floor</small></div><button data-go="'+i+'">VISIT</button></div>').join('');document.getElementById('directory').style.display='flex';document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{document.getElementById('directory').style.display='none';openShop(+b.dataset.go)})}
 document.querySelectorAll('#dock button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dock button').forEach(q=>q.classList.remove('active'));b.classList.add('active');const tab=b.dataset.tab;if(tab==='stores')showDirectory();else if(tab==='cart'){renderBag();document.getElementById('cartPanel').style.display='flex'}else if(tab==='discover')notify('Four signature destinations · One extraordinary experience');else notify('Explore the atrium and walk into a store')});
 document.getElementById('closeDirectory').onclick=()=>document.getElementById('directory').style.display='none';document.getElementById('closeCart').onclick=()=>document.getElementById('cartPanel').style.display='none';
+
+// === JANAN MALL VISUAL PASS: rain-slick plaza, neon architecture and skyline ===
+const puddleMat=new THREE.MeshPhysicalMaterial({color:0x171c2b,metalness:.72,roughness:.12,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.82});
+for(let i=0;i<15;i++){
+ const x=(Math.random()-.5)*46, z=43+Math.random()*28;
+ const p=new THREE.Mesh(new THREE.CircleGeometry(.7+Math.random()*2.1,32),puddleMat);
+ p.rotation.x=-Math.PI/2;p.scale.y=.34;p.position.set(x,.018+i*.0002,z);scene.add(p);
+ const streak=new THREE.Mesh(new THREE.PlaneGeometry(.035,.6+Math.random()*1.5),new THREE.MeshBasicMaterial({color:i%2?0x9b70ff:0x74cfff,transparent:true,opacity:.17}));
+ streak.rotation.x=-Math.PI/2;streak.rotation.z=Math.random()*Math.PI;streak.position.set(x,.025,z);scene.add(streak);
+}
+// Distant futuristic skyline rising behind the mall roofline.
+const skylineMats=[0x11182b,0x17172e,0x17243a].map(c=>new THREE.MeshStandardMaterial({color:c,metalness:.42,roughness:.52}));
+for(let i=0;i<17;i++){
+ const x=-43+i*5.3, h=9+Math.random()*19, w=2.6+Math.random()*2.5;
+ const tower=addBox(scene,w,h,2.8,skylineMats[i%3],x,h/2-1,-30-Math.random()*4);
+ for(let j=0;j<Math.floor(h/2);j++){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.12,.32,.035),new THREE.MeshBasicMaterial({color:Math.random()>.45?0x9b83ff:0x7ddcff,transparent:true,opacity:.3+Math.random()*.45}));
+  win.position.set(x-w*.28+(Math.random()*w*.56),.4+j*1.05,-28.48);scene.add(win);
+ }
+}
+// Neon pavement guides draw the eye toward the entrance.
+for(const side of [-1,1]){
+ const guide=addBox(scene,.11,.035,24,side<0?violetTrim:blueGlow,side*10,.035,51);
+ guide.material=side<0?violetTrim:blueGlow;
+ for(let i=0;i<5;i++){
+  const bollard=addCyl(scene,.16,.2,1.25,dark,side*13,.62,43+i*4,12);
+  addCyl(scene,.17,.17,.08,side<0?violetTrim:blueGlow,side*13,1.2,43+i*4,12);
+ }
+}
+// Entrance canopy light bands and glowing portal frame.
+for(const x of [-5.2,5.2])addBox(scene,.16,8.2,.18,violetTrim,x,4.1,34.62);
+addBox(scene,10.5,.12,.55,blueGlow,0,8.12,34.55);
+const portalHalo=new THREE.Mesh(new THREE.TorusGeometry(5.2,.055,10,80),violetTrim);
+portalHalo.position.set(0,4.2,34.45);scene.add(portalHalo);
+portalHalo.scale.set(1,1.05,1);
+// Rain particle field. Lightweight points keep the scene usable on mid-range devices.
+const rainCount=mobile?420:1050, rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*62;rainPositions[i*3+1]=Math.random()*22;rainPositions[i*3+2]=28+Math.random()*58}
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xaacbff,size:mobile?.055:.075,transparent:true,opacity:.48,depthWrite:false}));
+scene.add(rain);
+
 const clock=new THREE.Clock();let elapsed=0;
 function update(dt){if(!started||shopOpen)return;let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);forward+=keys.joyForward||0;let strafe=keys.joyStrafe||0;const turn=((keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0));player.rot+=turn*2.35*dt;const sprint=keys.shift;const v=(sprint?10.1:5.9)*dt;const mag=Math.hypot(forward,strafe)||1;player.x+=(Math.sin(player.rot)*forward+Math.cos(player.rot)*strafe)/mag*v;player.z+=(-Math.cos(player.rot)*forward+Math.sin(player.rot)*strafe)/mag*v
 player.x=THREE.MathUtils.clamp(player.x,-22,22);player.z=THREE.MathUtils.clamp(player.z,-23,76);
@@ -305,7 +361,12 @@ document.getElementById('enterShop').style.display=nearStore>=0?'block':'none';d
 document.getElementById('floor').textContent=player.z>39?'JANAN MALL · EXTERIOR PLAZA':(player.level?'UPPER GALLERY · LEVEL 02':'GROUND FLOOR · ATRIUM');
 const doorOpen=player.z<43;const doorSlide=doorOpen?2.15:0;doorL.position.x=-2.12-doorSlide;doorR.position.x=2.12+doorSlide;
 }
-const cameraTarget=new THREE.Vector3();let frameBudget=0;const mobileFrameStep=1/30;function animate(){requestAnimationFrame(animate);const rawDt=clock.getDelta();if(mobile&&rawDt<mobileFrameStep){frameBudget+=rawDt;if(frameBudget<mobileFrameStep)return;frameBudget=0}const dt=Math.min(rawDt,.04);if(started){elapsed+=dt;update(dt);cameraTarget.set(player.x+Math.sin(player.rot)*4.2,player.y+2.55,player.z+Math.cos(player.rot)*4.8);camera.position.lerp(cameraTarget,Math.min(1,dt*4.5));camera.lookAt(player.x,player.y+1.58,player.z-Math.cos(player.rot)*1.25)}renderer.render(scene,camera)}
+const cameraTarget=new THREE.Vector3();let frameBudget=0;const mobileFrameStep=1/30;function animate(){requestAnimationFrame(animate);const rawDt=clock.getDelta();if(mobile&&rawDt<mobileFrameStep){frameBudget+=rawDt;if(frameBudget<mobileFrameStep)return;frameBudget=0}const dt=Math.min(rawDt,.04);if(started){elapsed+=dt;update(dt);
+// animate rain softly over the exterior plaza
+const rp=rainGeo.attributes.position.array;
+for(let i=0;i<rainCount;i++){rp[i*3+1]-=dt*15;if(rp[i*3+1]<.15){rp[i*3+1]=18+Math.random()*5;rp[i*3]=(Math.random()-.5)*62;rp[i*3+2]=28+Math.random()*58}}
+rainGeo.attributes.position.needsUpdate=true;
+cameraTarget.set(player.x+Math.sin(player.rot)*4.2,player.y+2.55,player.z+Math.cos(player.rot)*4.8);camera.position.lerp(cameraTarget,Math.min(1,dt*4.5));camera.lookAt(player.x,player.y+1.58,player.z-Math.cos(player.rot)*1.25)}renderer.render(scene,camera)}
 camera.position.set(0,8,67);camera.lookAt(0,5,35);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false}});
