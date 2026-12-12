@@ -74,6 +74,9 @@ for(const x of [-23,-14,14,23]){const p=box(scene,3,.7,3,mat(0x202b36),x,.15,-2)
 // TWO-LEVEL INTERIOR inspired by the reference: luminous atrium, suspended rings, bridges and escalators.
 box(scene,52,.65,76,floorMat,0,-.35,-49);
 box(scene,52,15,1,wall,0,7.2,-87);
+neonText(scene,'JANAN MALL',0,11.4,-86.42,17,3.2,0,'WELCOME TO THE FUTURE');
+const atriumLogo=new THREE.Mesh(new THREE.PlaneGeometry(8.5,1.7),new THREE.MeshBasicMaterial({map:labelTexture('JANAN MALL','THE FUTURE OF SHOPPING'),side:THREE.DoubleSide}));
+atriumLogo.position.set(0,10.4,-47);atriumLogo.rotation.x=-.12;scene.add(atriumLogo);
 box(scene,1,15,76,wall,-26,7.2,-49);box(scene,1,15,76,wall,26,7.2,-49);
 box(scene,52,.5,76,mat(0x141c2b),0,15,-49,false);
 for(let z=-18;z>=-82;z-=8){box(scene,50,.25,.42,dark,0,13.8,z);box(scene,46,.07,.12,cyan,0,13.62,z,false)}
@@ -82,10 +85,17 @@ box(scene,13,.035,72,mat(0x34394a,.7,.16),0,.02,-49,false);
 for(let z=-16;z>=-84;z-=4){box(scene,.09,.025,2.2,cyan,-6.35,.04,z,false);box(scene,.09,.025,2.2,pink,6.35,.04,z,false)}
 // Upper floor galleries leave the center open as a dramatic atrium.
 for(const side of [-1,1]){
- const deck=box(scene,26,.55,72,balconyMat(),side*19,7.4,-49); 
+ const deck=box(scene,19.5,.55,72,balconyMat(),side*16.25,7.4,-49); 
  box(scene,.18,1.25,72,glass,side*6.2,8.05,-49,false);
  box(scene,.12,.12,72,cyan,side*6.2,8.72,-49,false);
  for(let z=-16;z>=-84;z-=3)box(scene,.08,.7,.08,gold,side*6.2,8.35,z,false);
+ // Repeated JANAN MALL lettering on the glass balustrade, facing the atrium.
+ for(let z=-22;z>=-82;z-=12){
+   const glassLogo=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.62),new THREE.MeshBasicMaterial({map:labelTexture('JANAN MALL',''),transparent:true,side:THREE.DoubleSide}));
+   glassLogo.position.set(side*6.08,8.25,z);
+   glassLogo.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+   scene.add(glassLogo);
+ }
 }
 function balconyMat(){return mat(0x30394b,.5,.25)}
 // Structural columns, hanging machinery and luminous orbital sculptures.
@@ -116,22 +126,85 @@ function makeShop(floor,side,index){
 }
 for(let i=0;i<10;i++){makeShop(0,-1,i);makeShop(0,1,i);makeShop(1,-1,i);makeShop(1,1,i)}
 // Escalators and central bridges connect both levels.
-function escalator(x,z,dir){const ramp=box(scene,3.2, .45,13,mat(0x424d60,.65,.25),x,4,z);ramp.rotation.x=dir*.28;for(const s of [-1,1]){const rail=box(scene,.14,1,13,gold,x+s*1.65,4.55,z,false);rail.rotation.x=dir*.28}for(let i=0;i<15;i++){const step=box(scene,2.7,.09,.55,i%2?dark:cyan,x,3.1+i*.16,z-dir*5.8+i*.78,false);step.rotation.x=dir*.28}}
-escalator(-4,-34,1);escalator(4,-59,-1);
-for(const z of [-30,-62]){box(scene,15,.45,3,gold,0,7.15,z);box(scene,14,.08,2.7,cyan,0,7.42,z,false)}
+// Two broad, properly stepped staircases. Walking over a flight changes the player's floor height.
+function staircase(x,zStart,upTowardNegativeZ){
+ const count=16,run=.66,rise=7.7/count,dir=upTowardNegativeZ?-1:1;
+ for(let i=0;i<count;i++){
+   const stepZ=zStart+dir*(i+.5)*run;
+   const stepY=(i+.5)*rise;
+   box(scene,4.8,rise,.72,i%2?mat(0x536176,.55,.28):mat(0x313d50,.55,.25),x,stepY,stepZ);
+   box(scene,4.65,.045,.66,i%2?cyan:gold,x,stepY+rise*.5+.025,stepZ,false);
+ }
+ for(const s of [-1,1]){
+   const rail=box(scene,.16,1.05,count*run,gold,x+s*2.5,3.95,zStart+dir*count*run/2,false);
+   rail.rotation.x=dir*-.64;
+   const glow=box(scene,.07,.07,count*run,cyan,x+s*2.5,4.48,zStart+dir*count*run/2,false);
+   glow.rotation.x=dir*-.64;
+ }
+}
+staircase(0,-32,true);
+staircase(0,-63,false);
+for(const z of [-32,-63]){box(scene,6,.18,2.4,gold,0,.12,z);box(scene,5.8,.07,2.2,cyan,0,.24,z,false)}
 // NPCs on both floors, each with a recognizable stylized face.
-function person(x,y,z,i){
- const group=new THREE.Group();group.position.set(x,y,z);scene.add(group);
- const skin=mat([0xe0ad86,0xf0c6a5,0x9b684b,0xe8b998][i%4]),hair=mat([0x30201b,0x542d28,0x17191d,0x211923][i%4]),cloth=mat([0x243e65,0x8b315e,0x344b43,0x4c3b77,0x285d68][i%5]);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.5,4,8),cloth);body.position.y=1.05;group.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),skin);head.position.y=1.78;group.add(head);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.235,14,10,0,Math.PI*2,0,Math.PI*.55),hair);cap.position.set(0,1.88,-.015);group.add(cap);
- for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),mat(0xffffff));eye.position.set(s*.08,1.8,.2);group.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.017,8,8),dark);pupil.position.set(s*.08,1.8,.23);group.add(pupil);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.45,3,6),dark);leg.position.set(s*.12,.42,0);group.add(leg)}
- const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.012),mat(0x713d42));mouth.position.set(0,1.68,.215);group.add(mouth);
+function person(x,y,z,i,security=false){
+ const group=new THREE.Group();group.position.set(x,y,z);
+ const skin=mat([0xe8b99a,0xf2c7aa,0xb77d60,0xe5ad8b][i%4]);
+ const hair=mat([0x593326,0x251b1b,0x8a5130,0x30201b][i%4]);
+ const cloth=mat(security?0x17283c:[0x243e65,0x8b315e,0x344b43,0x4c3b77,0x285d68][i%5]);
+ const pants=mat(security?0x101a29:0x29354b),shoe=mat(0x111522),white=mat(0xfff4e9),iris=mat([0x263b52,0x3c281e,0x345d67][i%3]);
+ function part(geo,m,px,py,pz){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;group.add(o);return o}
+ // Compact body and legs, oversized friendly head.
+ for(const s of [-1,1]){
+   part(new THREE.CapsuleGeometry(.105,.42,3,8),pants,s*.14,.43,0);
+   part(new THREE.BoxGeometry(.22,.13,.32),shoe,s*.14,.13,.07);
+   const arm=part(new THREE.CapsuleGeometry(.085,.36,3,8),cloth,s*.34,1.02,0);arm.rotation.z=s*.18;
+   part(new THREE.SphereGeometry(.085,10,8),skin,s*.36,.78,.04);
+ }
+ part(new THREE.CapsuleGeometry(.25,.38,4,10),cloth,0,1.0,0);
+ part(new THREE.CylinderGeometry(.09,.1,.13,10),skin,0,1.38,0);
+ part(new THREE.SphereGeometry(.34,20,18),skin,0,1.72,.015);
+ // Hair cap and curly locks framing the face.
+ part(new THREE.SphereGeometry(.35,18,12,0,Math.PI*2,0,Math.PI*.58),hair,0,1.86,-.025);
+ for(let k=0;k<7;k++){
+   const a=Math.PI*.12+k*(Math.PI*.76/6),hx=Math.cos(a)*.31,hz=Math.sin(a)*.2;
+   part(new THREE.SphereGeometry(.105+(k%2)*.018,10,8),hair,hx,1.76+(k%3)*.075,hz-.015);
+ }
+ part(new THREE.SphereGeometry(.13,12,10),hair,0,2.04,.08);
+ // Large expressive eyes, pupils, brows, nose and smile.
+ for(const s of [-1,1]){
+   part(new THREE.SphereGeometry(.085,12,10),white,s*.12,1.76,.305);
+   part(new THREE.SphereGeometry(.047,10,8),iris,s*.12,1.76,.372);
+   part(new THREE.SphereGeometry(.019,8,6),white,s*.105,1.78,.405);
+   const brow=part(new THREE.BoxGeometry(.12,.027,.035),hair,s*.12,1.88,.31);brow.rotation.z=s*-.12;
+   part(new THREE.SphereGeometry(.065,10,8),skin,s*.33,1.7,.015);
+ }
+ part(new THREE.SphereGeometry(.045,10,8),skin,0,1.68,.36);
+ const smile=part(new THREE.TorusGeometry(.075,.014,6,16,Math.PI),mat(0x8a3d48),0,1.585,.337);smile.rotation.z=Math.PI;
+ if(security){
+   // Security cap, shoulder badge and chest insignia.
+   part(new THREE.CylinderGeometry(.27,.27,.08,16),dark,0,2.055,0);
+   part(new THREE.SphereGeometry(.22,14,8,0,Math.PI*2,0,Math.PI*.48),dark,0,2.08,-.015);
+   part(new THREE.BoxGeometry(.16,.18,.035),gold,.13,1.12,.24);
+   part(new THREE.BoxGeometry(.12,.12,.035),cyan,-.13,1.12,.24);
+   part(new THREE.BoxGeometry(.32,.34,.12),dark,.31,.95,-.08);
+ } else {
+   // Bright backpack and a little book/notebook, like the reference character.
+   part(new THREE.BoxGeometry(.28,.42,.16),mat(i%2?0xe5a83f:0x39a8c7),.27,1.0,-.16);
+   part(new THREE.BoxGeometry(.25,.34,.055),mat(0xb83b55),-.3,.95,.12).rotation.z=-.18;
+   part(new THREE.BoxGeometry(.08,.08,.035),gold,.27,1.24,-.07);
+ }
  return group;
 }
 const npcActors=[];
 for(let i=0;i<16;i++){const floor=i<10?0:1,idx=i%10,side=idx%2?1:-1,z=-22-Math.floor(idx/2)*12;const a=person(side*(5.2+(i%3)*.55),floor?7.7:0,z,i);npcActors.push({actor:a,phase:i*.7,baseY:floor?7.7:0})}
+ // Central security team: four uniformed guards around a lit security desk.
+ const securityDesk=box(scene,3.4,1.15,1.25,dark,0,.58,-51);
+ box(scene,3.5,.1,1.3,cyan,0,1.18,-51,false);
+ neonText(scene,'SECURITY',0,1.9,-51.66,2.8,.55,0,'JANAN MALL');
+ for(const [gx,gz,gi] of [[-2.8,-49,0],[2.8,-49,1],[-2.8,-55,2],[2.8,-55,3]]){
+   const guard=person(gx,0,gz,gi,true);guard.rotation.y=gx<0?.35:-.35;
+   npcActors.push({actor:guard,phase:gi*.8,baseY:0});
+ }
 // Player starts on the forecourt, facing the JANAN MALL entrance.
 const player=new THREE.Group();scene.add(player);
 const playerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.62,4,9),mat(0x2a4770,.2,.4));playerBody.position.y=1.12;player.add(playerBody);
@@ -155,7 +228,22 @@ function animate(now){
  let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
  const len=Math.hypot(f,s);if(len>.08){f/=Math.max(1,len);s/=Math.max(1,len);const dx=-Math.sin(camYaw)*f+Math.cos(camYaw)*s,dz=-Math.cos(camYaw)*f-Math.sin(camYaw)*s;player.position.x+=dx*7*dt;player.position.z+=dz*7*dt;player.rotation.y=Math.atan2(dx,dz)}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-91,35);
- const target=new THREE.Vector3(player.position.x,1.4,player.position.z);const dist=8.5;
+ // Stair zones: the avatar smoothly climbs from ground level to the first floor.
+ const stairZones=[{x:0,z0:-32,z1:-42.56,dir:-1},{x:0,z0:-63,z1:-52.44,dir:1}];
+ let floorY=0;
+ for(const st of stairZones){
+   if(Math.abs(player.position.x-st.x)<2.35){
+     const lo=Math.min(st.z0,st.z1),hi=Math.max(st.z0,st.z1);
+     if(player.position.z>=lo&&player.position.z<=hi){
+       const t=st.dir<0?(st.z0-player.position.z)/(st.z0-st.z1):(player.position.z-st.z0)/(st.z1-st.z0);
+       floorY=THREE.MathUtils.clamp(t,0,1)*7.7;
+     }else if(player.position.z<lo)floorY=7.7;
+   }
+ }
+ // Once on the upper gallery, keep the avatar on its elevated floor.
+ if(player.position.z<-42.56 && player.position.z>-91)floorY=7.7;
+ player.position.y=THREE.MathUtils.lerp(player.position.y,floorY,Math.min(1,dt*9));
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);const dist=8.5;
  camera.position.set(target.x+Math.sin(camYaw)*dist*Math.cos(camPitch),target.y+2.5+Math.sin(camPitch)*dist,target.z+Math.cos(camYaw)*dist*Math.cos(camPitch));camera.lookAt(target);
  npcActors.forEach((n,i)=>{n.actor.position.y=n.baseY+Math.sin(now*.0017+n.phase)*.025;n.actor.rotation.y=Math.sin(now*.0007+n.phase)*.12});
  let closest=null,dmin=999;for(const sh of shops){const d=player.position.distanceTo(sh.position);if(d<dmin){dmin=d;closest=sh}}
