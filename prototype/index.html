@@ -148,7 +148,7 @@ box(scene,14,.55,4,balconyMat(),0,7.4,-43.2);
 for(const z of [-32,-43.2]){box(scene,6,.18,2.4,gold,0,.12,z);box(scene,5.8,.07,2.2,cyan,0,.24,z,false)}
 // NPCs on both floors, each with a recognizable stylized face.
 function person(x,y,z,i,security=false){
- const group=new THREE.Group();group.position.set(x,y,z);
+ const group=new THREE.Group();group.position.set(x,y,z);scene.add(group);
  const skin=mat([0xe8b99a,0xf2c7aa,0xb77d60,0xe5ad8b][i%4]);
  const hair=mat([0x593326,0x251b1b,0x8a5130,0x30201b][i%4]);
  const cloth=mat(security?0x17283c:[0x243e65,0x8b315e,0x344b43,0x4c3b77,0x285d68][i%5]);
