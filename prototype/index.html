@@ -189,8 +189,8 @@ for(const s of [-1,1]){
  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.46,3,7),playerBody);arm.position.set(s*.36,1.2,0);player.add(arm);
 }
 const playerMouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.016,.014),mat(0x713d42));playerMouth.position.set(0,1.82,.215);player.add(playerMouth);
-const backpack=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.2),dark);backpack.position.set(0,1.15,-.31);player.add(backpack);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,6,24),cyan);ring.rotation.x=Math.PI/2;ring.position.y=.06;player.add(ring);
+const playerBackpack=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.2),dark);playerBackpack.position.set(0,1.15,-.31);player.add(playerBackpack);
+const playerRing=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,6,24),cyan);playerRing.rotation.x=Math.PI/2;playerRing.position.y=.06;player.add(playerRing);
 
 // Decorative floating rings in the atrium
 for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2+i*.8,.035,8,80),i%2?pink:cyan);ring.position.set(0,8.7-i*.45,-1);ring.rotation.x=Math.PI/2.7;scene.add(ring)}
