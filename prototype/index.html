@@ -107,7 +107,7 @@ const shopAccents=[pink,cyan,gold,mat(0x9c7cff,.3,.22,.8)];
 const shops=[];
 function makeShop(floor,side,index){
  const y=floor===0?0:7.7, z=-18-index*6.7, x=side*18.9, faceX=side*15.25, inward=-side;
- const g=new THREE.Group();scene.add(g);
+ const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
  const base=box(g,7.1,.12,5.9,mat(index%2?0x292d40:0x252b39,.25,.35),-side*0.0,.08,0);
  // shop shell, rear wall and side partitions
  box(g,7.1,4.9,.22,wall,0,2.45,-2.85);
@@ -143,8 +143,9 @@ function staircase(x,zStart,upTowardNegativeZ){
  }
 }
 staircase(0,-32,true);
-staircase(0,-63,false);
-for(const z of [-32,-63]){box(scene,6,.18,2.4,gold,0,.12,z);box(scene,5.8,.07,2.2,cyan,0,.24,z,false)}
+// A broad upper landing joins the stair flight to both first-floor galleries.
+box(scene,14,.55,4,balconyMat(),0,7.4,-43.2);
+for(const z of [-32,-43.2]){box(scene,6,.18,2.4,gold,0,.12,z);box(scene,5.8,.07,2.2,cyan,0,.24,z,false)}
 // NPCs on both floors, each with a recognizable stylized face.
 function person(x,y,z,i,security=false){
  const group=new THREE.Group();group.position.set(x,y,z);
@@ -229,7 +230,7 @@ function animate(now){
  const len=Math.hypot(f,s);if(len>.08){f/=Math.max(1,len);s/=Math.max(1,len);const dx=-Math.sin(camYaw)*f+Math.cos(camYaw)*s,dz=-Math.cos(camYaw)*f-Math.sin(camYaw)*s;player.position.x+=dx*7*dt;player.position.z+=dz*7*dt;player.rotation.y=Math.atan2(dx,dz)}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-91,35);
  // Stair zones: the avatar smoothly climbs from ground level to the first floor.
- const stairZones=[{x:0,z0:-32,z1:-42.56,dir:-1},{x:0,z0:-63,z1:-52.44,dir:1}];
+ const stairZones=[{x:0,z0:-32,z1:-42.56,dir:-1}];
  let floorY=0;
  for(const st of stairZones){
    if(Math.abs(player.position.x-st.x)<2.35){
