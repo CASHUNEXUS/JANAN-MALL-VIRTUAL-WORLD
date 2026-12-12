@@ -52,7 +52,7 @@ function neonText(parent,text,x,y,z,w,h,rotationY=0,sub=''){const mesh=new THREE
 box(scene,180,.7,180,mat(0x111827,.25,.7),0,-.55,12);
 for(let i=-5;i<=5;i++){box(scene,.08,.025,48,i*4,.01,9, i%2?cyan:gold,false)}
 const facade=mat(0x202b40,.55,.28),stone=mat(0x34384a,.2,.65);
-box(scene,54,18,2,facade,0,8,-13);
+box(scene,17.5,18,2,facade,-18.25,8,-13);box(scene,17.5,18,2,facade,18.25,8,-13);box(scene,19,4.8,2,facade,0,15.6,-13);
 box(scene,58,.65,3,gold,0,17.1,-13);
 box(scene,2,19,3,stone,-27,8,-13);box(scene,2,19,3,stone,27,8,-13);
 // Two glass wings frame a wide central entrance.
@@ -111,7 +111,7 @@ function makeShop(floor,side,index){
  box(g,.18,4.95,5.9,gold,inward*3.58,2.45,0,false);
  const sign=box(g,.18,.82,5.65,shopAccents[index%4],inward*3.62,5.12,0,false);
  const id=floor*20+index+1,category=shopNames[index%shopNames.length];
- neonText(g,String(id).padStart(2,'0')+'  '+category,inward*3.74,5.12,0,5.25,.65,Math.PI/2,'JANAN MALL');
+ neonText(g,String(id).padStart(2,'0')+'  '+category,inward*3.74,5.12,0,5.25,.65,inward>0?Math.PI/2:-Math.PI/2,'JANAN MALL');
  shops.push({id,name:category,position:new THREE.Vector3(x,y,z),floor});
 }
 for(let i=0;i<10;i++){makeShop(0,-1,i);makeShop(0,1,i);makeShop(1,-1,i);makeShop(1,1,i)}
