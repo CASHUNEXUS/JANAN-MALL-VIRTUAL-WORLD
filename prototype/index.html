@@ -179,20 +179,6 @@ characterData.forEach((o,i)=>{
   npcActors.push({actor,baseY:0,phase:i*.9,spot:p});
 });
 
-// Replace the simple player with a more readable explorer avatar
-player.clear();
-const playerBody=mat(0x263e62,.2,.42),playerSkin=mat(0xd7a27e,.02,.7);
-const pTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.55,4,9),playerBody);pTorso.position.y=1.15;pTorso.castShadow=true;player.add(pTorso);
-const pHead=new THREE.Mesh(new THREE.SphereGeometry(.235,18,16),playerSkin);pHead.position.set(0,1.9,0);player.add(pHead);
-const pHair=new THREE.Mesh(new THREE.SphereGeometry(.24,16,10,0,Math.PI*2,0,Math.PI*.58),mat(0x1d1820));pHair.position.set(0,2.0,0);player.add(pHair);
-for(const s of [-1,1]){
- const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),mat(0xf4eee8));eye.position.set(s*.08,1.94,.205);player.add(eye);
- const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),mat(0x201b1a));pupil.position.set(s*.08,1.94,.235);player.add(pupil);
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.48,3,7),mat(0x141d2c));leg.position.set(s*.13,.48,0);player.add(leg);
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.46,3,7),playerBody);arm.position.set(s*.36,1.2,0);player.add(arm);
-}
-const playerMouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.016,.014),mat(0x713d42));playerMouth.position.set(0,1.82,.215);player.add(playerMouth);
-
 // Decorative floating rings in the atrium
 for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2+i*.8,.035,8,80),i%2?pink:cyan);ring.position.set(0,8.7-i*.45,-1);ring.rotation.x=Math.PI/2.7;scene.add(ring)}
 // Player avatar: stylized low-poly figure
