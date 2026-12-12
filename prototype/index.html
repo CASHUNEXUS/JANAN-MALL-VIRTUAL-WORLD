@@ -153,46 +153,42 @@ function person(x,y,z,i,security=false){
  const hair=mat([0x593326,0x251b1b,0x8a5130,0x30201b][i%4]);
  const cloth=mat(security?0x17283c:[0x243e65,0x8b315e,0x344b43,0x4c3b77,0x285d68][i%5]);
  const pants=mat(security?0x101a29:0x29354b),shoe=mat(0x111522),white=mat(0xfff4e9),iris=mat([0x263b52,0x3c281e,0x345d67][i%3]);
- function part(geo,m,px,py,pz){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;group.add(o);return o}
- // Compact body and legs, oversized friendly head.
+ function part(geo,m,px,py,pz){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
+ // Rounded, friendly chibi proportions built only from basic Three.js geometries.
  for(const s of [-1,1]){
-   part(new THREE.CapsuleGeometry(.105,.42,3,8),pants,s*.14,.43,0);
-   part(new THREE.BoxGeometry(.22,.13,.32),shoe,s*.14,.13,.07);
-   const arm=part(new THREE.CapsuleGeometry(.085,.36,3,8),cloth,s*.34,1.02,0);arm.rotation.z=s*.18;
-   part(new THREE.SphereGeometry(.085,10,8),skin,s*.36,.78,.04);
+   part(new THREE.SphereGeometry(.115,12,10),pants,s*.14,.43,0).scale.set(.9,1.8,.9);
+   part(new THREE.BoxGeometry(.25,.14,.36),shoe,s*.14,.13,.08);
+   const arm=part(new THREE.SphereGeometry(.105,12,10),cloth,s*.34,1.03,0);arm.scale.set(.85,2.5,.9);arm.rotation.z=s*-.18;
+   part(new THREE.SphereGeometry(.09,12,10),skin,s*.36,.76,.02);
  }
- part(new THREE.CapsuleGeometry(.25,.38,4,10),cloth,0,1.0,0);
- part(new THREE.CylinderGeometry(.09,.1,.13,10),skin,0,1.38,0);
- part(new THREE.SphereGeometry(.34,20,18),skin,0,1.72,.015);
- // Hair cap and curly locks framing the face.
- part(new THREE.SphereGeometry(.35,18,12,0,Math.PI*2,0,Math.PI*.58),hair,0,1.86,-.025);
- for(let k=0;k<7;k++){
-   const a=Math.PI*.12+k*(Math.PI*.76/6),hx=Math.cos(a)*.31,hz=Math.sin(a)*.2;
-   part(new THREE.SphereGeometry(.105+(k%2)*.018,10,8),hair,hx,1.76+(k%3)*.075,hz-.015);
+ const torso=part(new THREE.SphereGeometry(.29,16,14),cloth,0,1.0,0);torso.scale.set(.92,1.35,.72);
+ part(new THREE.CylinderGeometry(.095,.105,.16,12),skin,0,1.36,0);
+ part(new THREE.SphereGeometry(.36,20,18),skin,0,1.72,.02).scale.set(1,.98,.9);
+ // Hair cap, side curls and a front fringe.
+ part(new THREE.SphereGeometry(.37,18,14,0,Math.PI*2,0,Math.PI*.62),hair,0,1.88,-.035);
+ for(let k=0;k<8;k++){
+   const ang=k*Math.PI/4;
+   part(new THREE.SphereGeometry(.115,12,10),hair,Math.cos(ang)*.29,1.72+(k%3)*.07,Math.sin(ang)*.18-.025);
  }
- part(new THREE.SphereGeometry(.13,12,10),hair,0,2.04,.08);
- // Large expressive eyes, pupils, brows, nose and smile.
+ part(new THREE.SphereGeometry(.14,12,10),hair,0,2.02,.19);
+ // Big eyes are deliberately placed on the forward (+Z) side of the face.
  for(const s of [-1,1]){
-   part(new THREE.SphereGeometry(.085,12,10),white,s*.12,1.76,.305);
-   part(new THREE.SphereGeometry(.047,10,8),iris,s*.12,1.76,.372);
-   part(new THREE.SphereGeometry(.019,8,6),white,s*.105,1.78,.405);
-   const brow=part(new THREE.BoxGeometry(.12,.027,.035),hair,s*.12,1.88,.31);brow.rotation.z=s*-.12;
-   part(new THREE.SphereGeometry(.065,10,8),skin,s*.33,1.7,.015);
+   part(new THREE.SphereGeometry(.092,14,12),white,s*.125,1.77,.315);
+   part(new THREE.SphereGeometry(.052,12,10),iris,s*.125,1.77,.38);
+   part(new THREE.SphereGeometry(.022,10,8),white,s*.105,1.79,.414);
+   const brow=part(new THREE.BoxGeometry(.13,.03,.035),hair,s*.125,1.91,.31);brow.rotation.z=s*-.12;
+   part(new THREE.SphereGeometry(.07,12,10),skin,s*.345,1.69,.02);
  }
- part(new THREE.SphereGeometry(.045,10,8),skin,0,1.68,.36);
- const smile=part(new THREE.TorusGeometry(.075,.014,6,16,Math.PI),mat(0x8a3d48),0,1.585,.337);smile.rotation.z=Math.PI;
+ part(new THREE.SphereGeometry(.045,10,8),skin,0,1.68,.37);
+ part(new THREE.SphereGeometry(.075,12,8),mat(0x8a3d48),0,1.59,.34).scale.set(1,.35,.22);
  if(security){
-   // Security cap, shoulder badge and chest insignia.
-   part(new THREE.CylinderGeometry(.27,.27,.08,16),dark,0,2.055,0);
-   part(new THREE.SphereGeometry(.22,14,8,0,Math.PI*2,0,Math.PI*.48),dark,0,2.08,-.015);
-   part(new THREE.BoxGeometry(.16,.18,.035),gold,.13,1.12,.24);
-   part(new THREE.BoxGeometry(.12,.12,.035),cyan,-.13,1.12,.24);
-   part(new THREE.BoxGeometry(.32,.34,.12),dark,.31,.95,-.08);
- } else {
-   // Bright backpack and a little book/notebook, like the reference character.
-   part(new THREE.BoxGeometry(.28,.42,.16),mat(i%2?0xe5a83f:0x39a8c7),.27,1.0,-.16);
-   part(new THREE.BoxGeometry(.25,.34,.055),mat(0xb83b55),-.3,.95,.12).rotation.z=-.18;
-   part(new THREE.BoxGeometry(.08,.08,.035),gold,.27,1.24,-.07);
+   part(new THREE.CylinderGeometry(.28,.28,.09,16),dark,0,2.08,0);
+   part(new THREE.BoxGeometry(.18,.2,.04),gold,.13,1.12,.25);
+   part(new THREE.BoxGeometry(.13,.13,.04),cyan,-.13,1.12,.25);
+   part(new THREE.BoxGeometry(.34,.36,.15),dark,.31,.96,-.08);
+ }else{
+   part(new THREE.BoxGeometry(.3,.44,.18),mat(i%2?0xe5a83f:0x39a8c7),.28,1.0,-.17);
+   part(new THREE.BoxGeometry(.25,.35,.06),mat(0xb83b55),-.3,.95,.14).rotation.z=-.18;
  }
  return group;
 }
@@ -233,22 +229,21 @@ function animate(now){
  let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
  const len=Math.hypot(f,s);if(len>.08){f/=Math.max(1,len);s/=Math.max(1,len);const dx=-Math.sin(camYaw)*f+Math.cos(camYaw)*s,dz=-Math.cos(camYaw)*f-Math.sin(camYaw)*s;player.position.x+=dx*7*dt;player.position.z+=dz*7*dt;player.rotation.y=Math.atan2(dx,dz)}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-91,35);
- // Stair zones: the avatar smoothly climbs from ground level to the first floor.
- const stairZones=[{x:0,z0:-32,z1:-42.56,dir:-1}];
- let floorY=0;
- for(const st of stairZones){
-   if(Math.abs(player.position.x-st.x)<2.35){
-     const lo=Math.min(st.z0,st.z1),hi=Math.max(st.z0,st.z1);
-     if(player.position.z>=lo&&player.position.z<=hi){
-       const t=st.dir<0?(st.z0-player.position.z)/(st.z0-st.z1):(player.position.z-st.z0)/(st.z1-st.z0);
-       floorY=THREE.MathUtils.clamp(t,0,1)*7.7;
-     }else if(player.position.z<lo)floorY=7.7;
-   }
+ // Persistent floor state prevents the avatar dropping when turning or walking sideways upstairs.
+ if(typeof window.jananCurrentFloor==='undefined')window.jananCurrentFloor=0;
+ const stairX=Math.abs(player.position.x)<2.65;
+ const stairLo=-42.56,stairHi=-32;
+ let floorY=window.jananCurrentFloor*7.7;
+ if(stairX && player.position.z>=stairLo && player.position.z<=stairHi){
+   const t=THREE.MathUtils.clamp((stairHi-player.position.z)/(stairHi-stairLo),0,1);
+   floorY=t*7.7;
+   if(t>.96)window.jananCurrentFloor=1;
+   else if(t<.04)window.jananCurrentFloor=0;
+ }else{
+   floorY=window.jananCurrentFloor*7.7;
  }
- // Once on the upper gallery, keep the avatar on its elevated floor.
- if(player.position.z<-42.56 && player.position.z>-91)floorY=7.7;
- player.position.y=THREE.MathUtils.lerp(player.position.y,floorY,Math.min(1,dt*9));
- const target=new THREE.Vector3(player.position.x,player.position.y+1.4,player.position.z);const dist=8.5;
+ player.position.y=THREE.MathUtils.lerp(player.position.y,floorY,Math.min(1,dt*12));
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);const dist=8.5;
  camera.position.set(target.x+Math.sin(camYaw)*dist*Math.cos(camPitch),target.y+2.5+Math.sin(camPitch)*dist,target.z+Math.cos(camYaw)*dist*Math.cos(camPitch));camera.lookAt(target);
  npcActors.forEach((n,i)=>{n.actor.position.y=n.baseY+Math.sin(now*.0017+n.phase)*.025;n.actor.rotation.y=Math.sin(now*.0007+n.phase)*.12});
  let closest=null,dmin=999;for(const sh of shops){const d=player.position.distanceTo(sh.position);if(d<dmin){dmin=d;closest=sh}}
