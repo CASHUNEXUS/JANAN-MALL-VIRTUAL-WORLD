@@ -89,14 +89,38 @@ function addRing(parent,r,tube,mat,x,y,z){const m=new THREE.Mesh(new THREE.Torus
 function makeLabel(txt,w=512,h=128){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.clearRect(0,0,w,h);g.fillStyle='#101a29';g.fillRect(0,0,w,h);g.strokeStyle='#d5b878';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#f0d9a8';g.font='bold 38px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function sign(parent,txt,x,y,z,w=5.5,h=1.2){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:makeLabel(txt),transparent:true}));m.position.set(x,y,z);parent.add(m);return m}
 function marbleTexture(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#c7c5c0';g.fillRect(0,0,512,512);for(let i=0;i<42;i++){g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let j=0;j<8;j++){x+=Math.random()*55-27;y+=Math.random()*55-27;g.lineTo(x,y)}g.strokeStyle=i%3?'rgba(255,255,255,.18)':'rgba(70,78,89,.12)';g.lineWidth=Math.random()*2+.4;g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(9,12);t.colorSpace=THREE.SRGBColorSpace;return t}
+function masonryTexture(){
+ const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');
+ g.fillStyle='#8c8984';g.fillRect(0,0,1024,1024);
+ const rowH=64,brickW=192;
+ for(let row=0;row<16;row++){
+  const offset=row%2?96:0;
+  for(let col=-1;col<7;col++){
+   const x=col*brickW+offset,y=row*rowH;
+   const shade=118+Math.floor(Math.random()*35);
+   g.fillStyle='rgb('+shade+','+(shade-3)+','+(shade-8)+')';
+   g.fillRect(x+3,y+3,brickW-6,rowH-6);
+   const grad=g.createLinearGradient(x,y,x+brickW,y+rowH);
+   grad.addColorStop(0,'rgba(255,255,255,.16)');grad.addColorStop(.48,'rgba(255,255,255,0)');grad.addColorStop(1,'rgba(0,0,0,.2)');
+   g.fillStyle=grad;g.fillRect(x+3,y+3,brickW-6,rowH-6);
+   for(let n=0;n<34;n++){g.fillStyle='rgba(35,31,29,'+(Math.random()*.12)+')';g.fillRect(x+Math.random()*brickW,y+Math.random()*rowH,1+Math.random()*5,1+Math.random()*3)}
+  }
+ }
+ for(let i=0;i<18000;i++){g.fillStyle=Math.random()>.5?'rgba(255,255,255,.025)':'rgba(0,0,0,.035)';g.fillRect(Math.random()*1024,Math.random()*1024,1,1)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.4,2.4);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+const masonryMat=new THREE.MeshStandardMaterial({map:masonryTexture(),color:0xffffff,roughness:.88,metalness:.015});
 const floorMat=new THREE.MeshStandardMaterial({map:marbleTexture(),color:0xffffff,roughness:.2,metalness:.08});
 addBox(scene,46,.55,62,floorMat,0,-.3,5);
 for(let x=-22;x<=22;x+=4)addBox(scene,.018,.012,61,new THREE.MeshBasicMaterial({color:0x7e858d,transparent:true,opacity:.16}),x,-.018,5);
 for(let z=-25;z<=35;z+=4)addBox(scene,46,.012,.018,new THREE.MeshBasicMaterial({color:0x7e858d,transparent:true,opacity:.16}),0,-.018,z);
 // Grand architectural shell
-addBox(scene,46,15,.8,ivory,0,7.2,-25);addBox(scene,.8,15,62,ivory,-23,7,5);addBox(scene,.8,15,62,ivory,23,7,5);
+addBox(scene,46,15,.8,masonryMat,0,7.2,-25);addBox(scene,.8,15,62,masonryMat,-23,7,5);addBox(scene,.8,15,62,masonryMat,23,7,5);
 addBox(scene,46,.6,.8,gold,0,14.6,-25);
-for(const side of [-1,1])for(let z=-21;z<=25;z+=8){addBox(scene,.85,12,.95,ivory,side*22.1,6,z);addBox(scene,1.15,.18,1.1,gold,side*22.1,11.9,z)}
+for(const side of [-1,1])for(let z=-21;z<=25;z+=8){addBox(scene,.85,12,.95,masonryMat,side*22.1,6,z);addBox(scene,1.15,.18,1.1,gold,side*22.1,11.9,z)}
+// Architectural masonry courses and corner quoins add readable, close-up facade depth.
+for(const y of [1.1,4.7,8.3,11.9,14.45]){addBox(scene,46,.12,.98,gold,0,y,-24.86);for(const side of [-1,1])addBox(scene,.98,.12,62,gold,side*22.86,y,5)}
+for(const x of [-20,-15,-10,-5,0,5,10,15,20]){addBox(scene,.16,14,.18,ivory,x,7.2,-24.48);addBox(scene,.16,14,.18,ivory,x,7.2,-24.48)}
 
 // === JANAN MALL cinematic exterior approach ===
 // A connected exterior plaza leads directly through the central glass entrance.
