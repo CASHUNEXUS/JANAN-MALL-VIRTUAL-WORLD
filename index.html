@@ -65,12 +65,12 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb18d96);scene.fog=new THREE.Fog(0xb18d96,34,92);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x86b9df);scene.fog=new THREE.Fog(0x86b9df,82,190);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
 const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<800;
-const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});const renderDpr=()=>Math.min(devicePixelRatio,mobile ? .78 : 1.35);renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f1ff,0x65513d,2.1));
-const sun=new THREE.DirectionalLight(0xffb982,2.45);sun.position.set(-15,28,18);sun.castShadow=!mobile;if(!mobile){sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30}scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});const renderDpr=()=>Math.min(devicePixelRatio,mobile ? .68 : 1.05);renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x76634b,2.35));
+const sun=new THREE.DirectionalLight(0xffedc4,2.8);sun.position.set(-15,28,18);sun.castShadow=!mobile;if(!mobile){sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30}scene.add(sun);
 const fill=new THREE.DirectionalLight(0x78a9dc,1.45);fill.position.set(18,12,-10);scene.add(fill);
 const gold=new THREE.MeshStandardMaterial({color:0xc9a96e,metalness:.72,roughness:.24});
 const goldLight=new THREE.MeshStandardMaterial({color:0xf1d9a2,metalness:.55,roughness:.22,emissive:0x493314,emissiveIntensity:.22});
@@ -124,10 +124,10 @@ for(const x of [-20,-15,-10,-5,0,5,10,15,20])addBox(scene,.16,14,.18,ivory,x,7.2
 
 // === JANAN MALL cinematic exterior approach ===
 // A connected exterior plaza leads directly through the central glass entrance.
-scene.background=new THREE.Color(0x080d20);
-scene.fog=new THREE.Fog(0x080d20,58,145);
-const nightFill=new THREE.HemisphereLight(0x8e9acb,0x171323,0.85);scene.add(nightFill);
-const violetTrim=new THREE.MeshStandardMaterial({color:0x9b6cff,emissive:0x5921c5,emissiveIntensity:2.1,metalness:.25,roughness:.24});
+scene.background=new THREE.Color(0x86b9df);
+scene.fog=new THREE.Fog(0x86b9df,82,190);
+const dayFill=new THREE.HemisphereLight(0xd8efff,0x76664e,1.05);scene.add(dayFill);
+const violetTrim=new THREE.MeshStandardMaterial({color:0x777b83,emissive:0x252a32,emissiveIntensity:.18,metalness:.08,roughness:.78});
 const facadeGlass=new THREE.MeshStandardMaterial({color:0x6e9fbe,metalness:.28,roughness:.16,transparent:true,opacity:.42,side:THREE.DoubleSide});
 const plazaMat=new THREE.MeshStandardMaterial({color:0x343744,roughness:.24,metalness:.22});
 const roadMat=new THREE.MeshStandardMaterial({color:0x11141e,roughness:.78});
@@ -367,8 +367,10 @@ const rainCount=mobile?420:1050, rainPositions=new Float32Array(rainCount*3);
 for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*62;rainPositions[i*3+1]=Math.random()*22;rainPositions[i*3+2]=28+Math.random()*58}
 const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
 const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xaacbff,size:mobile?.055:.075,transparent:true,opacity:.48,depthWrite:false}));
-scene.add(rain);
+// Rain disabled for the lightweight sunny GTA-era visual style.
 
+// GTA San Andreas-inspired presentation: bright daylight, compact shading and simple faceted materials.
+scene.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.material&&o.material.isMeshStandardMaterial){o.material.flatShading=true;o.material.roughness=Math.max(o.material.roughness,.68);o.material.metalness=Math.min(o.material.metalness,.18);o.material.needsUpdate=true;}}});
 const clock=new THREE.Clock();let elapsed=0;
 function update(dt){if(!started||shopOpen)return;let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);forward+=keys.joyForward||0;let strafe=keys.joyStrafe||0;const turn=((keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0));player.rot+=turn*2.35*dt;const sprint=keys.shift;const v=(sprint?10.1:5.9)*dt;const mag=Math.hypot(forward,strafe)||1;player.x+=(Math.sin(player.rot)*forward+Math.cos(player.rot)*strafe)/mag*v;player.z+=(-Math.cos(player.rot)*forward+Math.sin(player.rot)*strafe)/mag*v
 player.x=THREE.MathUtils.clamp(player.x,-22,22);player.z=THREE.MathUtils.clamp(player.z,-23,76);
@@ -386,10 +388,6 @@ document.getElementById('floor').textContent=player.z>39?'JANAN MALL · EXTERIOR
 const doorOpen=player.z<43;const doorSlide=doorOpen?2.15:0;doorL.position.x=-2.12-doorSlide;doorR.position.x=2.12+doorSlide;
 }
 const cameraTarget=new THREE.Vector3();let frameBudget=0;const mobileFrameStep=1/30;function animate(){requestAnimationFrame(animate);const rawDt=clock.getDelta();if(mobile&&rawDt<mobileFrameStep){frameBudget+=rawDt;if(frameBudget<mobileFrameStep)return;frameBudget=0}const dt=Math.min(rawDt,.04);if(started){elapsed+=dt;update(dt);
-// animate rain softly over the exterior plaza
-const rp=rainGeo.attributes.position.array;
-for(let i=0;i<rainCount;i++){rp[i*3+1]-=dt*15;if(rp[i*3+1]<.15){rp[i*3+1]=18+Math.random()*5;rp[i*3]=(Math.random()-.5)*62;rp[i*3+2]=28+Math.random()*58}}
-rainGeo.attributes.position.needsUpdate=true;
 cameraTarget.set(player.x+Math.sin(player.rot)*4.2,player.y+2.55,player.z+Math.cos(player.rot)*4.8);camera.position.lerp(cameraTarget,Math.min(1,dt*4.5));camera.lookAt(player.x,player.y+1.58,player.z-Math.cos(player.rot)*1.25)}renderer.render(scene,camera)}
 camera.position.set(0,8,67);camera.lookAt(0,5,35);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDpr());renderer.setSize(innerWidth,innerHeight)});
