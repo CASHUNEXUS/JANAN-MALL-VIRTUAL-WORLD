@@ -1,255 +1,147 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JANAN MALL | 3D Experience</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JANAN MALL — Virtual World</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070914;color:#eef7ff;font-family:Tahoma,Arial,sans-serif}canvas{display:block}
-#ui{position:fixed;inset:0;pointer-events:none}.brand,.pill,.help,.prompt{position:absolute;background:#080d1dcc;border:1px solid #54eaff55;backdrop-filter:blur(12px);box-shadow:0 0 24px #25dfff18}
-.brand{top:16px;right:16px;padding:10px 14px;border-radius:12px}.brand b{display:block;color:#5cecff;letter-spacing:2px;font-size:14px}.brand small{font-size:10px;color:#9eb5d1}
-.pill{top:16px;left:16px;border-radius:10px;padding:9px 12px;font-size:11px;color:#d7e7ff}
-.help{bottom:16px;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:11px;white-space:nowrap;color:#dbeaff}
-.prompt{display:none;top:68%;left:50%;transform:translateX(-50%);padding:11px 16px;border-radius:12px;color:#fff;font-size:12px}
-#intro{position:fixed;inset:0;z-index:20;display:grid;pointer-events:auto;touch-action:manipulation;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1b2947,#070914 70%)}.card{width:min(90vw,440px);padding:30px 24px;text-align:center;border:1px solid #5cecff66;border-radius:22px;background:#080d1eee;box-shadow:0 0 65px #3beaff18}.eyebrow{font-size:11px;letter-spacing:5px;color:#5cecff}.card h1{font-size:28px;margin:12px 0}.card p{font-size:13px;line-height:2;color:#b9c8e3}.card button{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;border-radius:12px;padding:13px 28px;font-weight:bold;background:linear-gradient(90deg,#4ceaff,#bafaff);color:#06101b;font-size:14px}
-#joy{display:none;position:fixed;left:22px;bottom:30px;width:112px;height:112px;border-radius:50%;border:1px solid #55eaff88;background:#06182c99;z-index:3;touch-action:none}#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#9af7ff,#1685ad);box-shadow:0 0 18px #45e8ff99}
-#look{display:none;position:fixed;right:22px;bottom:30px;width:112px;height:112px;border-radius:50%;border:1px solid #ff54b788;background:#26091d88;z-index:3;touch-action:none;color:#ff9bcf;text-align:center;line-height:112px;font-size:28px}
-@media(pointer:coarse){#joy,#look{display:block}.help{bottom:155px;font-size:10px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b16;color:#fff;font-family:Tahoma,Arial,sans-serif}canvas{display:block}
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263451,#080b16 72%);padding:20px}
+.card{width:min(92vw,460px);padding:30px 24px;text-align:center;border:1px solid #e8bd6b88;border-radius:22px;background:#0b1122ee;box-shadow:0 0 55px #19dfff25}
+.card small{color:#65eaff;letter-spacing:4px}.card h1{font-size:30px;margin:15px 0;color:#ffe0a0}.card p{font-size:13px;line-height:2;color:#c5d2e8}.card button{border:0;border-radius:12px;padding:14px 30px;background:linear-gradient(90deg,#f6c66f,#fff0b8);font-weight:bold;font-size:15px;color:#17101a;touch-action:manipulation}
+#hud{position:fixed;inset:0;pointer-events:none}.brand,.status,.help{position:absolute;background:#080d1ddd;border:1px solid #5ceaff66;border-radius:12px;padding:9px 13px;backdrop-filter:blur(8px)}.brand{top:12px;right:12px}.brand b{display:block;color:#ffe0a0;letter-spacing:2px}.brand small{font-size:9px;color:#70eaff}.status{top:12px;left:12px;font-size:11px}.help{bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+#joy,#look{display:none;position:fixed;z-index:5;bottom:25px;width:112px;height:112px;border-radius:50%;touch-action:none;user-select:none}
+#joy{left:18px;border:1px solid #55eaff99;background:#06233b99}#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#b8faff,#078ab5);box-shadow:0 0 18px #45e8ff99}
+#look{right:18px;border:1px solid #ff70c499;background:#330b2799;color:#ffc4e3;text-align:center;line-height:112px;font-size:25px}
+@media(pointer:coarse){#joy,#look{display:block}.help{bottom:148px;font-size:9px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="intro"><div class="card"><div class="eyebrow">JANAN MALL · DIGITAL WORLD</div><h1>به جهان ژانان خوش آمدی</h1><p>از محوطه بیرونی شروع کن، از ورودی اصلی وارد شو و ۴۰ فروشگاه را در دو طبقه کشف کن.</p><button id="enter" type="button">ورود به جهان سه‌بعدی</button></div></div>
+<div id="intro"><div class="card"><small>THE FUTURE OF SHOPPING</small><h1>JANAN MALL</h1><p>از محوطه بیرونی شروع کن، از ورودی اصلی وارد شو و در دو طبقه پاساژ گشت‌وگذار کن. ۴۰ فروشگاه و تیم امنیتی منتظر تو هستند.</p><button id="enter" type="button">ورود به جهان سه‌بعدی</button></div></div>
+<div id="joy"><div id="knob"></div></div><div id="look">⟳</div>
+<div id="hud"><div class="brand"><b>JANAN MALL</b><small>VIRTUAL SHOPPING WORLD</small></div><div class="status" id="status">در حال بارگذاری…</div><div class="help">حرکت: جوی‌استیک / WASD · چرخش دوربین: سمت راست / کشیدن ماوس</div></div>
 <script>
-(function(){var intro=document.getElementById("intro"),btn=document.getElementById("enter");function enterWorld(e){if(e){e.preventDefault();e.stopPropagation();}intro.style.display="none";}btn.addEventListener("click",enterWorld,{passive:false});btn.addEventListener("touchend",enterWorld,{passive:false});btn.addEventListener("pointerup",function(e){if(e.pointerType==="touch")enterWorld(e);},{passive:false});})();
+(function(){const b=document.getElementById('enter'),intro=document.getElementById('intro');function go(e){e.preventDefault();intro.style.display='none';window.dispatchEvent(new Event('janan-start'));}b.addEventListener('click',go);b.addEventListener('touchend',go,{passive:false});})();
 </script>
-<div id="joy"><div id="knob"></div></div><div id="look">↻</div>
-<div id="ui"><div class="brand"><b>JANAN MALL</b><small>OUTDOOR → GRAND ATRIUM · 40 STORES</small></div><div class="pill" id="fps">در حال آماده‌سازی…</div><div class="help">حرکت: جوی‌استیک یا W A S D · چرخش دوربین: لمس سمت راست</div><div class="prompt" id="prompt"></div></div>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x070b16);
-scene.fog=new THREE.Fog(0x070b16,48,145);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,220);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d19);scene.fog=new THREE.Fog(0x080d19,75,175);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
-document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xb8d7ff,0x251326,2.15));
-const key=new THREE.DirectionalLight(0xffe5c2,2.3);key.position.set(-18,32,22);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
-const fill=new THREE.PointLight(0x18dfff,85,85);fill.position.set(0,11,-43);scene.add(fill);
-function mat(c,m=0,r=.48,e=0){return new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:c,emissiveIntensity:e})}
-const dark=mat(0x101827,.45,.32),wall=mat(0x293247,.25,.52),floorMat=mat(0x252b3b,.48,.24),gold=mat(0xd7a85b,.72,.24,.18),cyan=mat(0x16d9f4,.35,.2,1.05),pink=mat(0xff3eae,.35,.22,.9),glass=new THREE.MeshPhysicalMaterial({color:0x67d8e8,metalness:.2,roughness:.12,transparent:true,opacity:.3});
-function box(parent,w,h,d,m,x,y,z,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
-function labelTexture(text,sub=''){const c=document.createElement('canvas');c.width=768;c.height=220;const x=c.getContext('2d');x.fillStyle='#080d19';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#e5b967';x.lineWidth=9;x.strokeRect(12,12,744,196);x.fillStyle='#ffffff';x.textAlign='center';x.font='bold 76px Arial';x.fillText(text,384,105);x.fillStyle='#56eaff';x.font='bold 25px Arial';x.fillText(sub,384,157);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
-function neonText(parent,text,x,y,z,w,h,rotationY=0,sub=''){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:labelTexture(text,sub),side:THREE.DoubleSide}));mesh.position.set(x,y,z);mesh.rotation.y=rotationY;parent.add(mesh);return mesh}
-
-// PLAZA + EXTERIOR: the experience begins outside the building.
-box(scene,180,.7,180,mat(0x111827,.25,.7),0,-.55,12);
-for(let i=-5;i<=5;i++){box(scene,.08,.025,48,i*4,.01,9, i%2?cyan:gold,false)}
-const facade=mat(0x202b40,.55,.28),stone=mat(0x34384a,.2,.65);
-box(scene,17.5,18,2,facade,-18.25,8,-13);box(scene,17.5,18,2,facade,18.25,8,-13);box(scene,19,4.8,2,facade,0,15.6,-13);
-box(scene,58,.65,3,gold,0,17.1,-13);
-box(scene,2,19,3,stone,-27,8,-13);box(scene,2,19,3,stone,27,8,-13);
-// Two glass wings frame a wide central entrance.
-box(scene,17,11,1.2,glass,-18.5,6,-11.9);
-box(scene,17,11,1.2,glass,18.5,6,-11.9);
-for(const x of [-27,-10,10,27]){box(scene,.48,18,.65,gold,x,8,-11.7);box(scene,.12,15,.18,cyan,x+.32,8,-11.25)}
-// Grand entrance canopy and glowing portal
-box(scene,21,.65,7,dark,0,11,-8.8);box(scene,20,.16,6,cyan,0,11.38,-8.8);
-for(let x=-9;x<=9;x+=3){box(scene,.13,.13,5,pink,x,11.48,-8.8,false)}
-box(scene,.35,8,.5,gold,-8.6,4.2,-10);box(scene,.35,8,.5,gold,8.6,4.2,-10);
-box(scene,17,.18,.25,cyan,0,8.2,-10);
-neonText(scene,'JANAN MALL',0,15.1,-11.75,18,3.5,0,'THE FUTURE OF SHOPPING');
-// Vegas-inspired marquee bulbs around the main sign.
-for(let i=0;i<24;i++){const x=-8.5+(i%12)*1.55,y=i<12?13.15:17.05;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),i%3===0?pink:gold);bulb.position.set(x,y,-11.55);scene.add(bulb)}
-for(let j=0;j<3;j++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1+j*.42,.075,8,48),j%2?pink:cyan);ring.position.set(0,7.2+j*1.05,-10.2);scene.add(ring)}
-// Plaza planters and decorative palms.
-for(const x of [-23,-14,14,23]){const p=box(scene,3,.7,3,mat(0x202b36),x,.15,-2);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,3,8),mat(0x75543c));trunk.position.set(x,2,-2);scene.add(trunk);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.35,2.6,7),mat(0x287c68));leaf.position.set(x+Math.cos(k*1.25)*.8,3.1,-2+Math.sin(k*1.25)*.8);leaf.rotation.z=Math.cos(k*1.25)*.55;leaf.rotation.x=Math.sin(k*1.25)*.55;scene.add(leaf)}}
-
-// TWO-LEVEL INTERIOR inspired by the reference: luminous atrium, suspended rings, bridges and escalators.
-box(scene,52,.65,76,floorMat,0,-.35,-49);
-box(scene,52,15,1,wall,0,7.2,-87);
-neonText(scene,'JANAN MALL',0,11.4,-86.42,17,3.2,0,'WELCOME TO THE FUTURE');
-const atriumLogo=new THREE.Mesh(new THREE.PlaneGeometry(8.5,1.7),new THREE.MeshBasicMaterial({map:labelTexture('JANAN MALL','THE FUTURE OF SHOPPING'),side:THREE.DoubleSide}));
-atriumLogo.position.set(0,10.4,-47);atriumLogo.rotation.x=-.12;scene.add(atriumLogo);
-box(scene,1,15,76,wall,-26,7.2,-49);box(scene,1,15,76,wall,26,7.2,-49);
-box(scene,52,.5,76,mat(0x141c2b),0,15,-49,false);
-for(let z=-18;z>=-82;z-=8){box(scene,50,.25,.42,dark,0,13.8,z);box(scene,46,.07,.12,cyan,0,13.62,z,false)}
-// Glossy central aisle and illuminated guide strips.
-box(scene,13,.035,72,mat(0x34394a,.7,.16),0,.02,-49,false);
-for(let z=-16;z>=-84;z-=4){box(scene,.09,.025,2.2,cyan,-6.35,.04,z,false);box(scene,.09,.025,2.2,pink,6.35,.04,z,false)}
-// Upper floor galleries leave the center open as a dramatic atrium.
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbadfff,0x302039,2.1));
+const sun=new THREE.DirectionalLight(0xffe6c1,2.3);sun.position.set(-25,38,25);scene.add(sun);
+const atriumLight=new THREE.PointLight(0x19dfff,95,95);atriumLight.position.set(0,12,-48);scene.add(atriumLight);
+const mats={};
+function M(name,color,metal=0,rough=.45,em=0){return mats[name]=new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive:color,emissiveIntensity:em})}
+M('floor',0x252b3a,.45,.25);M('dark',0x101827,.4,.35);M('wall',0x30394d,.25,.5);M('gold',0xe2b45f,.72,.24,.25);M('cyan',0x18dff5,.3,.2,1.2);M('pink',0xff42b4,.3,.22,1);M('purple',0x9474ff,.3,.25,.8);M('stone',0x424357,.2,.6);M('skin1',0xf0c3a5);M('skin2',0xb8795d);M('hair1',0x38231d);M('hair2',0x171820);M('white',0xfff6e9);M('iris',0x304d68);
+const glass=new THREE.MeshPhysicalMaterial({color:0x72e7f2,metalness:.2,roughness:.1,transparent:true,opacity:.25,side:THREE.DoubleSide});
+function box(parent,w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+function textTexture(main,sub=''){const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#080d1b';g.fillRect(0,0,1024,256);g.strokeStyle='#e7b75e';g.lineWidth=12;g.strokeRect(12,12,1000,232);g.shadowColor='#39eaff';g.shadowBlur=18;g.fillStyle='#fff4d6';g.textAlign='center';g.font='bold 112px Arial';g.fillText(main,512,142);g.shadowBlur=0;g.fillStyle='#55eaff';g.font='bold 30px Arial';g.fillText(sub,512,202);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function sign(parent,main,x,y,z,w,h,rotY=0,sub=''){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:textTexture(main,sub),side:THREE.DoubleSide}));o.position.set(x,y,z);o.rotation.y=rotY;parent.add(o);return o}
+function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
+const plaza=M('plaza',0x151b29,.2,.7);box(scene,170,.5,170,plaza,0,-.45,0,false);
+// Exterior forecourt and glass-fronted entrance.
+const facade=M('facade',0x202c42,.55,.3);
+box(scene,19,17,2,facade,-19,8,-17);box(scene,19,17,2,facade,19,8,-17);box(scene,22,4,2,facade,0,14.5,-17);
+box(scene,17,11,.5,glass,-19,6,-15.8,false);box(scene,17,11,.5,glass,19,6,-15.8,false);
+box(scene,2,18,2,M('pillar',0x555064,.3,.4),-29,8,-17);box(scene,2,18,2,mats.pillar,29,8,-17);
+box(scene,23,.65,6,mats.dark,0,10.5,-12);box(scene,22,.15,5,mats.cyan,0,10.9,-12,false);
+box(scene,.35,7,.45,mats.gold,-9,4,-13);box(scene,.35,7,.45,mats.gold,9,4,-13);
+sign(scene,'JANAN MALL',0,14.8,-15.65,19,3.8,0,'THE FUTURE OF SHOPPING');
+for(let i=0;i<34;i++){const a=i/33;const x=-9+a*18;for(const y of [12.5,17.1])sphere(scene,.13,i%3?mats.gold:mats.pink,x,y,-15.4,.95,.95,.95)}
+for(let i=0;i<4;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1+i*.36,.07,8,40),i%2?mats.pink:mats.cyan);ring.position.set(0,6+i*.8,-12.7);scene.add(ring)}
+for(const x of [-25,-15,15,25]){box(scene,3,.6,3,mats.dark,x,.1,-3);box(scene,.22,3,.22,mats.gold,x,1.7,-3);for(let j=0;j<4;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.35,2.4,7),M('leaf'+x+j,0x287a61));leaf.position.set(x+Math.cos(j*1.57)*.65,3,-3+Math.sin(j*1.57)*.65);scene.add(leaf)}}
+// Main interior volume, central atrium, galleries and branded balcony glass.
+box(scene,54,.7,78,mats.floor,0,-.35,-56);box(scene,54,16,1,mats.wall,0,7.5,-96);
+box(scene,1,16,78,mats.wall,-27,7.5,-56);box(scene,1,16,78,mats.wall,27,7.5,-56);box(scene,54,.5,78,mats.dark,0,15.7,-56,false);
+sign(scene,'JANAN MALL',0,11.5,-95.42,19,3.4,0,'WELCOME TO OUR WORLD');
+sign(scene,'JANAN MALL',0,12,-51,9,1.8,0,'');
+box(scene,12,.06,73,M('aisle',0x3c4052,.6,.18),0,.03,-56,false);
+for(let z=-20;z>=-92;z-=5){box(scene,.08,.025,2,mats.cyan,-5.85,.08,z,false);box(scene,.08,.025,2,mats.pink,5.85,.08,z,false)}
 for(const side of [-1,1]){
- const deck=box(scene,19.5,.55,72,balconyMat(),side*16.25,7.4,-49); 
- box(scene,.18,1.25,72,glass,side*6.2,8.05,-49,false);
- box(scene,.12,.12,72,cyan,side*6.2,8.72,-49,false);
- for(let z=-16;z>=-84;z-=3)box(scene,.08,.7,.08,gold,side*6.2,8.35,z,false);
- // Repeated JANAN MALL lettering on the glass balustrade, facing the atrium.
- for(let z=-22;z>=-82;z-=12){
-   const glassLogo=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.62),new THREE.MeshBasicMaterial({map:labelTexture('JANAN MALL',''),transparent:true,side:THREE.DoubleSide}));
-   glassLogo.position.set(side*6.08,8.25,z);
-   glassLogo.rotation.y=side<0?Math.PI/2:-Math.PI/2;
-   scene.add(glassLogo);
- }
+ box(scene,19,.55,75,M('gallery'+side,0x343b4e,.5,.28),side*17,7.55,-56);
+ box(scene,.18,1.35,75,glass,side*7.1,8.25,-56,false);box(scene,.12,.12,75,mats.gold,side*7.1,8.95,-56,false);
+ for(let z=-21;z>=-91;z-=3)box(scene,.08,.72,.08,mats.gold,side*7.1,8.5,z,false);
+ for(let z=-24;z>=-88;z-=13)sign(scene,'JANAN MALL',side*7.02,8.55,z,4.4,.72,side<0?Math.PI/2:-Math.PI/2,'');
 }
-function balconyMat(){return mat(0x30394b,.5,.25)}
-// Structural columns, hanging machinery and luminous orbital sculptures.
-for(const x of [-24,-8,8,24])for(let z=-20;z>=-80;z-=15){box(scene,.72,13,.72,dark,x,6.5,z);box(scene,.9,.16,.9,gold,x,12.9,z);box(scene,.08,10,.08,cyan,x+.42,6.5,z,false)}
-for(let i=0;i<5;i++){const z=-29-i*11;const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3+i*.22,.12,10,64),i%2?pink:cyan);ring.position.set((i%2?1:-1)*2,12.1,z);ring.rotation.x=Math.PI/2.2;scene.add(ring);const core=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,.8,16),gold);core.position.set((i%2?1:-1)*2,11.2,z);scene.add(core)}
-// Forty individually numbered shops: 20 on ground floor + 20 on level one.
-const shopNames=['FASHION','TECH','JEWELRY','BEAUTY','SPORT','BOOKS','GAMES','HOME','CAFE','STYLE'];
-const shopAccents=[pink,cyan,gold,mat(0x9c7cff,.3,.22,.8)];
-const shops=[];
+// Columns, luminous ceiling rings.
+for(const x of [-25,-9,9,25])for(let z=-25;z>=-90;z-=16){box(scene,.7,14,.7,mats.dark,x,7,z);box(scene,.95,.16,.95,mats.gold,x,13.8,z)}
+for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(2.3+i*.16,.1,10,56),i%2?mats.pink:mats.cyan);r.position.set(i%2?2:-2,13,-29-i*10);r.rotation.x=Math.PI/2.2;scene.add(r)}
+// 40 stores: 20 at ground level, 20 on level one. Each has a lit fascia, glass, counter and shelves.
+const shopTypes=['FASHION','TECH','JEWELRY','BEAUTY','SPORT','BOOKS','GAMES','HOME','CAFE','STYLE'];const accents=[mats.pink,mats.cyan,mats.gold,mats.purple];const shops=[];
 function makeShop(floor,side,index){
- const y=floor===0?0:7.7, z=-18-index*6.7, x=side*18.9, faceX=side*15.25, inward=-side;
- const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
- const base=box(g,7.1,.12,5.9,mat(index%2?0x292d40:0x252b39,.25,.35),-side*0.0,.08,0);
- // shop shell, rear wall and side partitions
- box(g,7.1,4.9,.22,wall,0,2.45,-2.85);
- box(g,.2,4.9,5.9,dark,-3.45,2.45,0);box(g,.2,4.9,5.9,dark,3.45,2.45,0);
- box(g,7.1,.18,5.9,dark,0,4.9,0,false);
- // illuminated display wall and shelves
- for(let k=0;k<3;k++){box(g,.18,.12,3.2,gold,-2.7,1.0+k*1.05,.2,false);for(let n=0;n<4;n++){const item=box(g,.42,.48,.42,shopAccents[(index+k+n)%4],-2.45+n*.75,1.3+k*1.05,.2,false);item.rotation.y=.18*n}}
- box(g,2.4,.9,.8,dark,0,.55,1.45);box(g,2.5,.09,.9,shopAccents[index%4],0,1.03,1.45,false);
- // Glass storefront faces the central aisle.
- const pane=box(g,.12,3.75,5.35,glass,inward*3.48,2.45,0,false);
- box(g,.18,4.95,5.9,gold,inward*3.58,2.45,0,false);
- const sign=box(g,.18,.82,5.65,shopAccents[index%4],inward*3.62,5.12,0,false);
- const id=floor*20+index+1,category=shopNames[index%shopNames.length];
- neonText(g,String(id).padStart(2,'0')+'  '+category,inward*3.74,5.12,0,5.25,.65,inward>0?Math.PI/2:-Math.PI/2,'JANAN MALL');
- shops.push({id,name:category,position:new THREE.Vector3(x,y,z),floor});
+ const y=floor?7.85:0,z=-20-index*7.05,x=side*21,face=-side;
+ const group=new THREE.Group();group.position.set(x,y,z);scene.add(group);
+ box(group,7,.14,6,mats.dark,0,.08,0);box(group,7,4.6,.2,mats.wall,0,2.3,-2.9);
+ box(group,.18,4.6,6,mats.dark,-3.4,2.3,0);box(group,.18,4.6,6,mats.dark,3.4,2.3,0);
+ for(let row=0;row<3;row++){box(group,.16,.12,3, mats.gold,-2.7,.9+row*1.05,.15);for(let k=0;k<4;k++)box(group,.42,.48,.42,accents[(index+row+k)%4],-2.4+k*.7,1.2+row*1.05,.15,false)}
+ box(group,2.4,.85,.85,mats.dark,0,.5,1.5);box(group,2.5,.1,.9,accents[index%4],0,.98,1.5,false);
+ box(group,.1,3.6,5.4,glass,face*3.48,2.3,0,false);box(group,.16,4.8,5.8,mats.gold,face*3.58,2.35,0,false);
+ box(group,.2,.78,5.8,accents[index%4],face*3.62,4.9,0,false);
+ sign(group,String(floor*20+index+1).padStart(2,'0')+'  '+shopTypes[index%10],face*3.75,4.9,0,5.3,.62,face>0?Math.PI/2:-Math.PI/2,'JANAN MALL');
+ shops.push({id:floor*20+index+1,floor,name:shopTypes[index%10],x,z,y});
 }
 for(let i=0;i<10;i++){makeShop(0,-1,i);makeShop(0,1,i);makeShop(1,-1,i);makeShop(1,1,i)}
-// Escalators and central bridges connect both levels.
-// Two broad, properly stepped staircases. Walking over a flight changes the player's floor height.
-function staircase(x,zStart,upTowardNegativeZ){
- const count=16,run=.66,rise=7.7/count,dir=upTowardNegativeZ?-1:1;
- for(let i=0;i<count;i++){
-   const stepZ=zStart+dir*(i+.5)*run;
-   const stepY=(i+.5)*rise;
-   box(scene,4.8,rise,.72,i%2?mat(0x536176,.55,.28):mat(0x313d50,.55,.25),x,stepY,stepZ);
-   box(scene,4.65,.045,.66,i%2?cyan:gold,x,stepY+rise*.5+.025,stepZ,false);
- }
+// Staircase: broad visible steps and rails. Player height is managed by a stable floor-state system.
+const stairX=0,stairStart=-35,stairEnd=-45,stairWidth=5.6,stairCount=20;
+for(let i=0;i<stairCount;i++){const t=(i+.5)/stairCount;const y=t*7.8;const z=stairStart+(stairEnd-stairStart)*t;box(scene,stairWidth,.18,.62,i%2?mats.wall:mats.floor,0,y,z);box(scene,stairWidth-.15,.05,.56,i%2?mats.cyan:mats.gold,0,y+.11,z,false)}
+for(const side of [-1,1]){const rail=box(scene,.16,.95,11,mats.gold,side*3,3.9,-40,false);rail.rotation.x=-.62;const glow=box(scene,.08,.08,11,mats.cyan,side*3,4.42,-40,false);glow.rotation.x=-.62}
+box(scene,13,.55,4,mats.wall,0,7.55,-47);box(scene,8,.12,3,mats.gold,0,7.9,-47,false);
+// Security desk and guards at the center of the mall.
+box(scene,3.8,1.1,1.3,mats.dark,0,.55,-60);box(scene,3.9,.12,1.35,mats.cyan,0,1.14,-60,false);sign(scene,'SECURITY',0,1.85,-60.72,3,.55,0,'JANAN MALL');
+// Cute stylized characters with visible faces, hair, clothes, arms and legs.
+function makePerson(x,y,z,index,security=false){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ const skin=index%2?mats.skin1:mats.skin2,hair=index%2?mats.hair1:mats.hair2,shirt=security?M('uniform'+index,0x172b43):M('shirt'+index,[0x2a70a5,0xa53d72,0x3a806e,0x7651a0,0xb17b32][index%5]),pants=M('pants'+index,0x26334a),shoe=M('shoe'+index,0x111722),eyeWhite=mats.white,iris=mats.iris;
+ // Legs and shoes
+ for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.095,.12,.58,10),pants);leg.position.set(s*.14,.42,0);g.add(leg);sphere(g,.12,shoe,s*.14,.13,.08,1,.65,1.35);
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.42,4,8),shirt);arm.position.set(s*.34,1.02,0);arm.rotation.z=s*-.16;g.add(arm);sphere(g,.085,skin,s*.35,.76,.03)}
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.29,16,14),shirt);torso.position.set(0,1.02,0);torso.scale.set(.95,1.3,.72);g.add(torso);
+ const head=sphere(g,.36,skin,0,1.73,.02,1,.98,.92);
+ // hair cap and side locks
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.375,18,14,0,Math.PI*2,0,Math.PI*.62),hair);cap.position.set(0,1.9,-.015);g.add(cap);
+ for(let k=0;k<5;k++)sphere(g,.12,hair,-.25+k*.125,1.96,.14,.95,.8,1);
  for(const s of [-1,1]){
-   const rail=box(scene,.16,1.05,count*run,gold,x+s*2.5,3.95,zStart+dir*count*run/2,false);
-   rail.rotation.x=dir*-.64;
-   const glow=box(scene,.07,.07,count*run,cyan,x+s*2.5,4.48,zStart+dir*count*run/2,false);
-   glow.rotation.x=dir*-.64;
+  sphere(g,.092,eyeWhite,s*.13,1.77,.33);sphere(g,.052,iris,s*.13,1.77,.385);sphere(g,.02,eyeWhite,s*.11,1.79,.425);
+  const brow=box(g,.14,.035,.035,hair,s*.13,1.91,.32);brow.rotation.z=s*-.12;
+  sphere(g,.075,skin,s*.35,1.69,.02);
  }
+ sphere(g,.045,skin,0,1.68,.385,.8,1,.6);sphere(g,.075,M('mouth'+index,0x9b4650),0,1.59,.34,1,.35,.3);
+ if(security){const hat=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.12,16),mats.dark);hat.position.set(0,2.08,0);g.add(hat);box(g,.2,.2,.05,mats.gold,.12,1.13,.25,false)}
+ else {const bag=box(g,.28,.42,.18,M('bag'+index,index%2?0xdaa54c:0x38a9c5),.29,1,-.15,false);bag.rotation.z=-.1}
+ return g;
 }
-staircase(0,-32,true);
-// A broad upper landing joins the stair flight to both first-floor galleries.
-box(scene,14,.55,4,balconyMat(),0,7.4,-43.2);
-for(const z of [-32,-43.2]){box(scene,6,.18,2.4,gold,0,.12,z);box(scene,5.8,.07,2.2,cyan,0,.24,z,false)}
-// NPCs on both floors, each with a recognizable stylized face.
-function person(x,y,z,i,security=false){
- const group=new THREE.Group();group.position.set(x,y,z);scene.add(group);
- const skin=mat([0xe8b99a,0xf2c7aa,0xb77d60,0xe5ad8b][i%4]);
- const hair=mat([0x593326,0x251b1b,0x8a5130,0x30201b][i%4]);
- const cloth=mat(security?0x17283c:[0x243e65,0x8b315e,0x344b43,0x4c3b77,0x285d68][i%5]);
- const pants=mat(security?0x101a29:0x29354b),shoe=mat(0x111522),white=mat(0xfff4e9),iris=mat([0x263b52,0x3c281e,0x345d67][i%3]);
- function part(geo,m,px,py,pz){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
- // Rounded, friendly chibi proportions built only from basic Three.js geometries.
- for(const s of [-1,1]){
-   part(new THREE.SphereGeometry(.115,12,10),pants,s*.14,.43,0).scale.set(.9,1.8,.9);
-   part(new THREE.BoxGeometry(.25,.14,.36),shoe,s*.14,.13,.08);
-   const arm=part(new THREE.SphereGeometry(.105,12,10),cloth,s*.34,1.03,0);arm.scale.set(.85,2.5,.9);arm.rotation.z=s*-.18;
-   part(new THREE.SphereGeometry(.09,12,10),skin,s*.36,.76,.02);
- }
- const torso=part(new THREE.SphereGeometry(.29,16,14),cloth,0,1.0,0);torso.scale.set(.92,1.35,.72);
- part(new THREE.CylinderGeometry(.095,.105,.16,12),skin,0,1.36,0);
- part(new THREE.SphereGeometry(.36,20,18),skin,0,1.72,.02).scale.set(1,.98,.9);
- // Hair cap, side curls and a front fringe.
- part(new THREE.SphereGeometry(.37,18,14,0,Math.PI*2,0,Math.PI*.62),hair,0,1.88,-.035);
- for(let k=0;k<8;k++){
-   const ang=k*Math.PI/4;
-   part(new THREE.SphereGeometry(.115,12,10),hair,Math.cos(ang)*.29,1.72+(k%3)*.07,Math.sin(ang)*.18-.025);
- }
- part(new THREE.SphereGeometry(.14,12,10),hair,0,2.02,.19);
- // Big eyes are deliberately placed on the forward (+Z) side of the face.
- for(const s of [-1,1]){
-   part(new THREE.SphereGeometry(.092,14,12),white,s*.125,1.77,.315);
-   part(new THREE.SphereGeometry(.052,12,10),iris,s*.125,1.77,.38);
-   part(new THREE.SphereGeometry(.022,10,8),white,s*.105,1.79,.414);
-   const brow=part(new THREE.BoxGeometry(.13,.03,.035),hair,s*.125,1.91,.31);brow.rotation.z=s*-.12;
-   part(new THREE.SphereGeometry(.07,12,10),skin,s*.345,1.69,.02);
- }
- part(new THREE.SphereGeometry(.045,10,8),skin,0,1.68,.37);
- part(new THREE.SphereGeometry(.075,12,8),mat(0x8a3d48),0,1.59,.34).scale.set(1,.35,.22);
- if(security){
-   part(new THREE.CylinderGeometry(.28,.28,.09,16),dark,0,2.08,0);
-   part(new THREE.BoxGeometry(.18,.2,.04),gold,.13,1.12,.25);
-   part(new THREE.BoxGeometry(.13,.13,.04),cyan,-.13,1.12,.25);
-   part(new THREE.BoxGeometry(.34,.36,.15),dark,.31,.96,-.08);
- }else{
-   part(new THREE.BoxGeometry(.3,.44,.18),mat(i%2?0xe5a83f:0x39a8c7),.28,1.0,-.17);
-   part(new THREE.BoxGeometry(.25,.35,.06),mat(0xb83b55),-.3,.95,.14).rotation.z=-.18;
- }
- return group;
-}
-const npcActors=[];
-for(let i=0;i<16;i++){const floor=i<10?0:1,idx=i%10,side=idx%2?1:-1,z=-22-Math.floor(idx/2)*12;const a=person(side*(5.2+(i%3)*.55),floor?7.7:0,z,i);a.scale.setScalar(1.22);npcActors.push({actor:a,phase:i*.7,baseY:floor?7.7:0})}
- // Central security team: four uniformed guards around a lit security desk.
- const securityDesk=box(scene,3.4,1.15,1.25,dark,0,.58,-51);
- box(scene,3.5,.1,1.3,cyan,0,1.18,-51,false);
- neonText(scene,'SECURITY',0,1.9,-51.66,2.8,.55,0,'JANAN MALL');
- for(const [gx,gz,gi] of [[-2.8,-49,0],[2.8,-49,1],[-2.8,-55,2],[2.8,-55,3]]){
-   const guard=person(gx,0,gz,gi,true);guard.rotation.y=gx<0?.35:-.35;
-   npcActors.push({actor:guard,phase:gi*.8,baseY:0});
- }
-// Player uses the same expressive chibi character rig as the visitors.
-const player=person(0,0,24,1,false);
-player.scale.setScalar(1.28);
-player.position.set(0,0,24);
-// A few visitors near the entrance make the new character style immediately visible.
-for(const [vx,vz,vi] of [[-4.2,13,2],[4.2,9,3],[-6.5,1,4],[6.5,-3,5]]){
- const visitor=person(vx,0,vz,vi,false);
- visitor.scale.setScalar(1.18);
- npcActors.push({actor:visitor,phase:vi*.65,baseY:0});
-}
-let camYaw=0,camPitch=.12,moveX=0,moveY=0,keys={},last=performance.now(),frames=0,fpsTime=last;
+const actors=[];
+for(let i=0;i<14;i++){const floor=i>=9?1:0;const side=i%2?1:-1;const z=-24-Math.floor(i/2)*15;const a=makePerson(side*(4.8+(i%3)*.45),floor?7.85:0,z,i);a.scale.setScalar(1.12);scene.add(a);actors.push({g:a,base:floor?7.85:0,phase:i*.7})}
+for(let i=0;i<4;i++){const a=makePerson(i%2?2.8:-2.8,0,-57+(i>1?-5:0),i,true);a.rotation.y=i%2?-.25:.25;scene.add(a);actors.push({g:a,base:0,phase:i})}
+const player=makePerson(0,0,22,3,false);player.scale.setScalar(1.2);scene.add(player);
+let yaw=0,pitch=.12,moveX=0,moveY=0,keys={},last=performance.now(),floorLevel=0;
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-lastX)*.005;lastX=e.clientX}});
-const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyId=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);knob.style.left=(33+Math.cos(a)*len)+'px';knob.style.top=(33+Math.sin(a)*len)+'px';moveX=Math.cos(a)*len/38;moveY=-Math.sin(a)*len/38}
-function joyEnd(){joyId=null;moveX=moveY=0;knob.style.left='33px';knob.style.top='33px'}
-joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-const look=document.getElementById('look');let lookId=null,lookX=0;look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lookX=e.clientX;look.setPointerCapture(lookId)});look.addEventListener('pointermove',e=>{if(e.pointerId===lookId){camYaw-=(e.clientX-lookX)*.012;lookX=e.clientX}});look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
-const prompt=document.getElementById('prompt');
+let mouseDown=false,mouseX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouseDown=true;mouseX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointerup',()=>mouseDown=false);renderer.domElement.addEventListener('pointermove',e=>{if(mouseDown){yaw-=(e.clientX-mouseX)*.006;mouseX=e.clientX}});
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let joyPointer=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.min(40,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);knob.style.left=(33+Math.cos(a)*len)+'px';knob.style.top=(33+Math.sin(a)*len)+'px';moveX=Math.cos(a)*len/40;moveY=-Math.sin(a)*len/40}
+function joyStop(){joyPointer=null;moveX=moveY=0;knob.style.left='33px';knob.style.top='33px'}
+joy.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e)});joy.addEventListener('pointerup',joyStop);joy.addEventListener('pointercancel',joyStop);
+const look=document.getElementById('look');let lookPointer=null,lookX=0;look.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lookX=e.clientX;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){yaw-=(e.clientX-lookX)*.012;lookX=e.clientX}});look.addEventListener('pointerup',()=>lookPointer=null);look.addEventListener('pointercancel',()=>lookPointer=null);
 function animate(now){
- requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;frames++;
- if(now-fpsTime>1000){document.getElementById('fps').textContent='FPS: '+Math.round(frames*1000/(now-fpsTime))+' · 40 STORES';frames=0;fpsTime=now}
- let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY;
- let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
- const len=Math.hypot(f,s);if(len>.08){f/=Math.max(1,len);s/=Math.max(1,len);const dx=-Math.sin(camYaw)*f+Math.cos(camYaw)*s,dz=-Math.cos(camYaw)*f-Math.sin(camYaw)*s;player.position.x+=dx*7*dt;player.position.z+=dz*7*dt;player.rotation.y=Math.atan2(dx,dz)}
- player.position.x=THREE.MathUtils.clamp(player.position.x,-23,23);player.position.z=THREE.MathUtils.clamp(player.position.z,-91,35);
- // Persistent floor state prevents the avatar dropping when turning or walking sideways upstairs.
- if(typeof window.jananCurrentFloor==='undefined')window.jananCurrentFloor=0;
- const stairX=Math.abs(player.position.x)<2.65;
- const stairLo=-42.56,stairHi=-32;
- let floorY=window.jananCurrentFloor*7.7;
- if(stairX && player.position.z>=stairLo && player.position.z<=stairHi){
-   const t=THREE.MathUtils.clamp((stairHi-player.position.z)/(stairHi-stairLo),0,1);
-   floorY=t*7.7;
-   if(t>.96)window.jananCurrentFloor=1;
-   else if(t<.04)window.jananCurrentFloor=0;
- }else{
-   floorY=window.jananCurrentFloor*7.7;
- }
- player.position.y=THREE.MathUtils.lerp(player.position.y,floorY,Math.min(1,dt*12));
- const target=new THREE.Vector3(player.position.x,player.position.y+1.55,player.position.z);const dist=8.5;
- camera.position.set(target.x+Math.sin(camYaw)*dist*Math.cos(camPitch),target.y+2.5+Math.sin(camPitch)*dist,target.z+Math.cos(camYaw)*dist*Math.cos(camPitch));camera.lookAt(target);
- npcActors.forEach((n,i)=>{n.actor.position.y=n.baseY+Math.sin(now*.0017+n.phase)*.025;n.actor.rotation.y=Math.sin(now*.0007+n.phase)*.12});
- let closest=null,dmin=999;for(const sh of shops){const d=player.position.distanceTo(sh.position);if(d<dmin){dmin=d;closest=sh}}
- if(dmin<6){prompt.style.display='block';prompt.textContent='فروشگاه '+String(closest.id).padStart(2,'0')+' · '+closest.name+' · طبقه '+(closest.floor===0?'همکف':'اول')}else prompt.style.display='none';
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+moveY,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;
+ const len=Math.hypot(f,s);if(len>.08){f/=Math.max(1,len);s/=Math.max(1,len);const dx=-Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f-Math.sin(yaw)*s;player.position.x+=dx*7.2*dt;player.position.z+=dz*7.2*dt;player.rotation.y=Math.atan2(dx,dz)}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-24,24);player.position.z=THREE.MathUtils.clamp(player.position.z,-101,34);
+ // Floor transitions only occur while physically on the stair flight; once on a landing, height remains locked.
+ const onStairs=Math.abs(player.position.x)<3.25&&player.position.z<=stairStart&&player.position.z>=stairEnd;
+ if(onStairs){const t=THREE.MathUtils.clamp((stairStart-player.position.z)/(stairStart-stairEnd),0,1);player.position.y=t*7.85; if(t>.97)floorLevel=1;if(t<.03)floorLevel=0}
+ else player.position.y=floorLevel?7.85:0;
+ const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);
+ camera.position.set(target.x+Math.sin(yaw)*8.5*Math.cos(pitch),target.y+2.6+Math.sin(pitch)*8.5,target.z+Math.cos(yaw)*8.5*Math.cos(pitch));camera.lookAt(target);
+ for(const a of actors){a.g.position.y=a.base+Math.sin(now*.0016+a.phase)*.025;a.g.rotation.y+=Math.sin(now*.0005+a.phase)*.0005}
+ let nearest=null,d=999;for(const s of shops){const dx=player.position.x-s.x,dz=player.position.z-s.z,dd=Math.hypot(dx,dz);if(dd<d){d=dd;nearest=s}}
+ document.getElementById('status').textContent='طبقه '+(floorLevel?'اول':'همکف')+'  |  ۴۰ فروشگاه';
  renderer.render(scene,camera);
 }
-document.getElementById('enter').addEventListener('click',()=>{document.getElementById('intro').style.display='none'});
 requestAnimationFrame(animate);
-</script></body></html>
+</script>
+</body></html>
