@@ -120,7 +120,7 @@ addBox(scene,46,.6,.8,gold,0,14.6,-25);
 for(const side of [-1,1])for(let z=-21;z<=25;z+=8){addBox(scene,.85,12,.95,masonryMat,side*22.1,6,z);addBox(scene,1.15,.18,1.1,gold,side*22.1,11.9,z)}
 // Architectural masonry courses and corner quoins add readable, close-up facade depth.
 for(const y of [1.1,4.7,8.3,11.9,14.45]){addBox(scene,46,.12,.98,gold,0,y,-24.86);for(const side of [-1,1])addBox(scene,.98,.12,62,gold,side*22.86,y,5)}
-for(const x of [-20,-15,-10,-5,0,5,10,15,20]){addBox(scene,.16,14,.18,ivory,x,7.2,-24.48);addBox(scene,.16,14,.18,ivory,x,7.2,-24.48)}
+for(const x of [-20,-15,-10,-5,0,5,10,15,20])addBox(scene,.16,14,.18,ivory,x,7.2,-24.48);
 
 // === JANAN MALL cinematic exterior approach ===
 // A connected exterior plaza leads directly through the central glass entrance.
